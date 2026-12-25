@@ -36,6 +36,8 @@
 - **ADR-002 R053 分享動機二分**：因支援高動機「年度海報 PNG」輸出，於主頁下方工具列放「海報／分享／備份」，海報彈窗亦提供 `navigator.share({ files })`（不支援時自動降級下載 PNG），連結分享僅帶 `?lang=`。
 - **ADR-003 復原（Undo）優於冗長確認框**：清除單日、刪除習慣軌、匯入覆蓋與清空全部（需雙擊武裝）均保留完整記憶體快照並彈出不擠動版面的 Toast 復原鍵。
 - **ADR-004 點陣按鈕跳過混沌按鈕暴點**：365 格 `.dot-cell` 標記 `data-smoke-skip`，避免一般煙霧測試逐顆盲點 365 次造成超時；實際互動改由專屬測試斷言點選日期、著色、筆記與重整還原。
+- **踩坑：`[hidden]` 被 `.chip-btn { display: inline-flex }` 覆蓋**：CSS 自訂 `display` 會壓過瀏覽器預設 `[hidden]`，須在頂部補 `[hidden] { display: none !important; }`，否則 `#jumpToday` 在今天仍會顯示。`[promote:global]`
+- **踩坑：`gh` Token 缺少 `workflow` scope**：推送含 `.github/workflows/verify.yml` 的提交會遭 GitHub 拒絕，首版已移除該 CI 檔並記於 `docs/HANDOFF.md`。`[promote:global]`
 
 ### 🚫 故意不做／已否決方案（Anti-Patterns）
 - **不做雲端帳號與同步伺服器**：違背 100% 離線與零上傳隱私護城河，且增加維運成本。

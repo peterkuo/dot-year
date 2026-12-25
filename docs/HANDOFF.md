@@ -33,9 +33,11 @@
 - 目錄同步投遞：`node tools/publish-app.mjs dot-year --publish --queue`（於 `webapp-kit` 執行）
 
 ## GitHub 儲存庫、Pages 與同步狀態
-- **本機狀態**：`v001 · Beta` 已完成靜態檢查、無頭瀏覽器 5 關煙霧測試與核心 E2E 驗收，準備進行本機 Git 初始化提交。
-- **遠端目標**：`https://github.com/peterkuo/dot-year`（`main` 根目錄 GitHub Pages：`https://peterkuo.github.io/dot-year/`）。
-- **目錄佇列**：完成推送後經 `publish-app.mjs dot-year --publish --queue` 投遞 `webApps` 公關批次處理。
+- **本機狀態**：`v001 · Beta` 已完成靜態檢查、無頭瀏覽器 5 關煙霧測試、核心 E2E 驗收並提交至 `main`（乾淨工作區）。
+- **遠端儲存庫**：`https://github.com/peterkuo/dot-year`（公開、`main` 與 `origin/main` 同步）。
+- **GitHub Pages**：已啟用 `main` 根目錄（`https://peterkuo.github.io/dot-year/`，HTTPS enforced），部署 `8839821084`（commit `bf838ab99d7b137504a9466be32a067b8363c8dc`）狀態為 `built` / `success`。
+- **目錄佇列**：已透過 `publish-app.mjs dot-year --publish --queue` 投遞 `webApps` 公關批次佇列（`directory_queue` id `6`），並登記 Local 測試清單。
+- **線上 HTTP 查核備註**：受本機對 `peterkuo.github.io:443` 連線逾時（15s timeout）限制，本次僅透過 GitHub Deployments API 確認 `built` / `success`，未在本機完成 live HTTP 200／畫面實測；請另以手機／瀏覽器開啟正式網址複核。
 
 ## 驗收摘要（2026-12-25，模擬／本機環境）
 - `node --test tools/verify.mjs`：19/19 通過（含 18 語系、離線單檔一致性、快取隔離、歷史封存相容性、`directory-names.json`、無孤兒控件）。
