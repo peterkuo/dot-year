@@ -1,0 +1,4189 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-palette="sumi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f4f1ea">
+  <meta name="description" content="Dot Year — a calm, 100% offline 365-day dot matrix journal. Tap once a day in 3 seconds, keep your notes private on-device, back up as JSON, and export an annual PNG poster.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dot Year">
+  <meta property="og:description" content="A calm, 100% offline 365-day dot matrix journal. Zero accounts, zero uploads, instant PNG poster export.">
+  <meta property="og:url" content="https://peterkuo.github.io/dot-year/">
+  <title>Dot Year</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f4f1ea;
+  --surface: #fbf9f4;
+  --ink: #2c2924;
+  --ink-muted: #665f54;
+  --accent: #4a453c;
+  --line: #e0dad0;
+  --line-strong: #c9c1b4;
+  --radius: 14px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  --dot-empty: #ece7dc;
+  --dot-l1: #d0cabd;
+  --dot-l2: #aba496;
+  --dot-l3: #7c7568;
+  --dot-l4: #504b43;
+  --dot-l5: #292622;
+  --danger: #8b3a2f;
+  --shadow: 0 1px 2px rgba(44, 41, 36, 0.04);
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+:root[data-palette="earth"] {
+  --accent: #7a5436;
+  --dot-empty: #eee8dc;
+  --dot-l1: #dfd0b8;
+  --dot-l2: #c6aa87;
+  --dot-l3: #a67d54;
+  --dot-l4: #7f5737;
+  --dot-l5: #4f3522;
+}
+
+:root[data-palette="moss"] {
+  --accent: #4a6244;
+  --dot-empty: #eaede5;
+  --dot-l1: #cbd5c2;
+  --dot-l2: #a2b497;
+  --dot-l3: #718a66;
+  --dot-l4: #4c6244;
+  --dot-l5: #2d3e2a;
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(12px, 2svh, 28px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 10px; }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(12px, env(safe-area-inset-right))
+           max(14px, env(safe-area-inset-bottom))
+           max(12px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+main {
+  width: min(100%, 50rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+}
+
+button:hover:not(:disabled), select:hover, #offline:hover {
+  border-color: var(--line-strong);
+}
+
+button:active:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand-block {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.brand-block strong {
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.meta-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  user-select: text;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta-line .beta-tag {
+  color: var(--ink-muted);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  border-color: var(--line);
+  background: var(--surface);
+  padding-inline: 10px;
+  font-size: 0.92rem;
+}
+
+.icon-btn {
+  width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-color: var(--line);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.subtle-btn {
+  background: transparent;
+  border-color: transparent;
+}
+
+.subtle-btn:hover:not(:disabled) {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+/* Error bar */
+.error-bar {
+  width: min(100%, 60rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  border-radius: var(--radius);
+  background: #f3e6e2;
+  color: var(--danger);
+  border: 1px solid #d9b8b0;
+  font-size: 0.9rem;
+}
+
+.error-bar[hidden] { display: none; }
+
+/* Year & Track Bar */
+.wall-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  flex-wrap: wrap;
+}
+
+.year-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  order: 1;
+}
+
+.year-label {
+  min-width: 3.4ch;
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.track-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+  order: 3;
+  width: 100%;
+}
+
+@media (min-width: 780px) {
+  .track-strip { order: 2; width: auto; }
+}
+
+.track-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.track-tab {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+  white-space: nowrap;
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track-tab[aria-selected="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fffef9;
+}
+
+.chip-btn {
+  min-height: 44px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.stats-summary {
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  min-width: 6.5ch;
+  text-align: end;
+  order: 2;
+}
+
+@media (min-width: 780px) {
+  .stats-summary { order: 3; }
+}
+
+/* Dot Matrix Card */
+.wall-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 10px 10px 8px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+/* Mobile-first 3x4 compact mini-month grid (fits all 365 days above the fold on 390x844) */
+.dot-wall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px 9px;
+  min-width: 0;
+}
+
+.day-ruler {
+  display: none;
+}
+
+.month-block {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.month-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.month-dots {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.dot-cell {
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--dot-empty);
+  display: block;
+  position: relative;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 90ms ease, opacity 120ms ease;
+}
+
+.dot-cell:hover:not(:disabled) {
+  transform: scale(1.14);
+  z-index: 2;
+}
+
+.dot-cell.empty-pad {
+  background: transparent;
+  pointer-events: none;
+  cursor: default;
+}
+
+.dot-cell[data-level="1"] { background: var(--dot-l1); }
+.dot-cell[data-level="2"] { background: var(--dot-l2); }
+.dot-cell[data-level="3"] { background: var(--dot-l3); }
+.dot-cell[data-level="4"] { background: var(--dot-l4); }
+.dot-cell[data-level="5"] { background: var(--dot-l5); }
+
+.dot-cell.is-future {
+  opacity: 0.45;
+}
+
+.dot-cell.is-today {
+  box-shadow: 0 0 0 1.5px var(--surface), 0 0 0 2.5px var(--accent);
+}
+
+.dot-cell.is-selected {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--ink);
+  z-index: 3;
+}
+
+.dot-cell.has-note::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: -2px;
+  top: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 1.5px solid var(--surface);
+  z-index: 4;
+}
+
+/* Desktop architectural 12 rows x 31 columns strip poster */
+@media (min-width: 780px) {
+  main { gap: 10px; }
+  .wall-card { padding: 14px 18px 10px; }
+  .dot-wall {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .day-ruler {
+    display: grid;
+    grid-template-columns: 2.8rem repeat(31, minmax(0, 1fr));
+    gap: 4px;
+    align-items: center;
+    margin-bottom: 2px;
+  }
+  .day-ruler span {
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .month-block {
+    display: grid;
+    grid-template-columns: 2.8rem minmax(0, 1fr);
+    align-items: center;
+    gap: 4px;
+  }
+  .month-label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-align: start;
+    padding-inline-end: 4px;
+  }
+  .month-dots {
+    grid-template-columns: repeat(31, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .dot-cell {
+    border-radius: 50%;
+  }
+}
+
+.wall-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.legend-stat {
+  min-height: 1.2em;
+  overflow-wrap: anywhere;
+}
+
+.legend-scale {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.s0 { background: var(--dot-empty); }
+.s1 { background: var(--dot-l1); }
+.s2 { background: var(--dot-l2); }
+.s3 { background: var(--dot-l3); }
+.s4 { background: var(--dot-l4); }
+.s5 { background: var(--dot-l5); }
+
+/* Bottom Thumb-Zone Today Dock */
+.today-dock {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 9px 12px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.dock-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.dock-date-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.dock-date {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.dock-tag {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+.note-indicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.dock-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.intensity-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.level-btn {
+  min-height: 46px;
+  padding: 6px 4px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.level-btn[aria-pressed="true"] {
+  background: var(--surface);
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.level-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: block;
+}
+
+.level-num {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  line-height: 1;
+}
+
+.level-btn[aria-pressed="true"] .level-num {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.note-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding-inline: 11px;
+  min-height: 46px;
+}
+
+.note-row:focus-within {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.note-icon {
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+#noteInput {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 10px 0;
+  font-size: 0.96rem;
+  outline: none;
+}
+
+#noteInput::placeholder {
+  color: var(--ink-muted);
+  opacity: 0.8;
+}
+
+.note-count {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Action Strip */
+.action-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.strip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-color: var(--line);
+  background: var(--surface);
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 10px 8px;
+  overflow-wrap: anywhere;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  inset-block-end: max(18px, env(safe-area-inset-bottom));
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  background: var(--ink);
+  color: var(--surface);
+  padding: 8px 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  max-width: calc(100vw - 24px);
+}
+
+:root[dir="rtl"] .toast {
+  transform: translateX(50%);
+}
+
+.toast[hidden] { display: none; }
+
+.toast-undo {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* Dialogs */
+dialog {
+  color: var(--ink);
+  width: min(94vw, 30rem);
+  max-height: 88dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 18px 20px 20px;
+  box-shadow: 0 18px 48px rgba(44, 41, 36, 0.16);
+}
+
+dialog.wide-dialog {
+  width: min(94vw, 40rem);
+}
+
+dialog::backdrop {
+  background: rgba(34, 31, 26, 0.36);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+h2 { margin: 0; font-size: 1.15rem; font-weight: 650; }
+h3 { margin: 1.1rem 0 0.25rem; font-size: 0.96rem; }
+p { margin: 0.35rem 0 0.7rem; line-height: 1.55; }
+
+.dialog-note {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.pref-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.pref-box select {
+  border-color: var(--line);
+  min-width: 9rem;
+}
+
+.help-copy p {
+  font-size: 0.93rem;
+}
+
+.primary-btn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fffef9;
+  font-weight: 600;
+}
+
+.secondary-btn {
+  background: var(--bg);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.danger-btn {
+  background: transparent;
+  border-color: #d9b8b0;
+  color: var(--danger);
+  width: 100%;
+  font-size: 0.88rem;
+}
+
+.full-btn { width: 100%; }
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.dialog-actions > button {
+  flex: 1 1 auto;
+}
+
+.vertical-actions {
+  flex-direction: column;
+}
+
+/* Tracks manager */
+.tracks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.track-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.track-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.track-row input:focus {
+  border-color: var(--accent);
+  background: var(--surface);
+  outline: none;
+}
+
+/* Poster dialog */
+.poster-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.ctrl-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+
+.ctrl-field select {
+  border-color: var(--line);
+  background: var(--bg);
+  padding: 6px 10px;
+}
+
+.ctrl-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.ctrl-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.poster-preview-wrap {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#posterCanvas {
+  max-width: 100%;
+  max-height: 48dvh;
+  width: auto;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(44, 41, 36, 0.08);
+}
+
+/* Backup dialog */
+.backup-summary {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.import-preview {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  font-size: 0.9rem;
+}
+
+.import-preview[hidden] { display: none; }
+
+.danger-zone {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+/* Standard webapp-kit Help elements */
+#offline {
+  display: block;
+  margin-top: 0.9rem;
+  text-align: center;
+  background: var(--bg);
+  border-color: var(--line);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border-color: var(--line);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 0.92rem;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.4rem;
+  padding-top: 0.9rem;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-muted); }
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div id="errorBar" class="error-bar" role="alert" hidden>
+    <span id="errorText" data-text="errorGeneric">Something went wrong.</span>
+    <button id="errorReload" type="button" data-text="reload">Reload</button>
+  </div>
+
+  <main>
+    <header class="app-header">
+      <div class="brand-block">
+        <strong id="appTitle" data-text="appName">Dot Year</strong>
+        <span class="meta-line" dir="ltr">
+          <small id="version">v001</small>
+          <small class="beta-tag">· Beta</small>
+          <small class="author-tag">by TaiOne</small>
+        </span>
+      </div>
+      <div class="header-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="wall-bar" aria-label="Year and tracks">
+      <div class="year-nav">
+        <button id="prevYear" type="button" class="icon-btn subtle-btn" aria-label="Previous year">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <span id="yearLabel" class="year-label tabular" dir="ltr">2026</span>
+        <button id="nextYear" type="button" class="icon-btn subtle-btn" aria-label="Next year">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="track-strip">
+        <div id="trackTabs" class="track-tabs" role="tablist" aria-label="Tracks"></div>
+        <button id="manageTracks" type="button" class="chip-btn icon-chip" aria-label="Tracks">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span data-text="tracksBtn">Tracks</span>
+        </button>
+      </div>
+
+      <div id="statsSummary" class="stats-summary tabular" dir="ltr" aria-live="polite">0 / 365</div>
+    </section>
+
+    <section class="wall-card" aria-label="365-day dot matrix">
+      <div id="dotWall" class="dot-wall" role="grid" aria-label="Year dots"></div>
+      <div class="wall-legend">
+        <span id="streakLabel" class="legend-stat tabular" dir="ltr"></span>
+        <div class="legend-scale" aria-hidden="true">
+          <span data-text="less">Less</span>
+          <i class="swatch s0"></i>
+          <i class="swatch s1"></i>
+          <i class="swatch s2"></i>
+          <i class="swatch s3"></i>
+          <i class="swatch s4"></i>
+          <i class="swatch s5"></i>
+          <span data-text="more">More</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="todayDock" class="today-dock" aria-label="Daily entry">
+      <div class="dock-top">
+        <div class="dock-date-wrap">
+          <span id="selectedDate" class="dock-date tabular" dir="ltr">2026-12-25</span>
+          <span id="selectedTag" class="dock-tag" data-text="today">Today</span>
+          <span id="hasNoteDot" class="note-indicator" hidden aria-hidden="true"></span>
+        </div>
+        <div class="dock-top-actions">
+          <button id="jumpToday" type="button" class="chip-btn" hidden data-text="jumpToday">Today</button>
+          <button id="clearDay" type="button" class="icon-btn subtle-btn" aria-label="Clear day" disabled>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="intensity-row" role="group" aria-label="Intensity scale">
+        <button id="level1" type="button" class="level-btn" data-level="1" aria-pressed="false" aria-label="Level 1">
+          <span class="level-dot s1" aria-hidden="true"></span>
+          <span class="level-num tabular">1</span>
+        </button>
+        <button id="level2" type="button" class="level-btn" data-level="2" aria-pressed="false" aria-label="Level 2">
+          <span class="level-dot s2" aria-hidden="true"></span>
+          <span class="level-num tabular">2</span>
+        </button>
+        <button id="level3" type="button" class="level-btn" data-level="3" aria-pressed="false" aria-label="Level 3">
+          <span class="level-dot s3" aria-hidden="true"></span>
+          <span class="level-num tabular">3</span>
+        </button>
+        <button id="level4" type="button" class="level-btn" data-level="4" aria-pressed="false" aria-label="Level 4">
+          <span class="level-dot s4" aria-hidden="true"></span>
+          <span class="level-num tabular">4</span>
+        </button>
+        <button id="level5" type="button" class="level-btn" data-level="5" aria-pressed="false" aria-label="Level 5">
+          <span class="level-dot s5" aria-hidden="true"></span>
+          <span class="level-num tabular">5</span>
+        </button>
+      </div>
+
+      <div class="note-row">
+        <svg class="note-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <input id="noteInput" type="text" maxlength="120" autocomplete="off" spellcheck="true" placeholder="One-line note (optional)…" aria-label="Short note">
+        <span id="noteCount" class="note-count tabular" dir="ltr">0/120</span>
+      </div>
+    </section>
+
+    <nav class="action-strip" aria-label="Tools">
+      <button id="openPoster" type="button" class="strip-btn">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span data-text="posterBtn">Poster</span>
+      </button>
+      <button id="shareBtn" type="button" class="strip-btn">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        <span data-text="shareBtn">Share</span>
+      </button>
+      <button id="openBackup" type="button" class="strip-btn">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span data-text="backupBtn">Backup</span>
+      </button>
+    </nav>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" class="icon-btn subtle-btn" aria-label="Close">×</button>
+    </form>
+
+    <div class="pref-box">
+      <label for="paletteSelect" data-text="paletteLabel">Palette</label>
+      <select id="paletteSelect">
+        <option value="sumi" data-text="paletteSumi">Sumi (Grayscale)</option>
+        <option value="earth" data-text="paletteEarth">Earth (Clay)</option>
+        <option value="moss" data-text="paletteMoss">Moss (Forest)</option>
+      </select>
+    </div>
+
+    <div class="help-copy">
+      <p data-text="guideIntro"></p>
+      <p data-text="guideTracks"></p>
+      <p data-text="guidePrivacy"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=dot-year&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <dialog id="tracksDialog" aria-labelledby="tracksTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="tracksTitle" data-text="tracksTitle">Habit tracks (1–3)</h2>
+      <button id="closeTracks" type="submit" class="icon-btn subtle-btn" aria-label="Close">×</button>
+    </form>
+    <p class="dialog-note" data-text="tracksHint">Keep up to 3 calm tracks. Deleting a track removes its dots (you can undo right away).</p>
+    <div id="tracksList" class="tracks-list"></div>
+    <button id="addTrack" type="button" class="primary-btn full-btn" data-text="addTrack">Add track</button>
+  </dialog>
+
+  <dialog id="posterDialog" class="wide-dialog" aria-labelledby="posterTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="posterTitle" data-text="posterTitle">Export annual poster</h2>
+      <button id="closePoster" type="submit" class="icon-btn subtle-btn" aria-label="Close">×</button>
+    </form>
+    <div class="poster-controls">
+      <label class="ctrl-field">
+        <span data-text="paletteLabel">Palette</span>
+        <select id="posterPalette">
+          <option value="sumi" data-text="paletteSumi">Sumi (Grayscale)</option>
+          <option value="earth" data-text="paletteEarth">Earth (Clay)</option>
+          <option value="moss" data-text="paletteMoss">Moss (Forest)</option>
+        </select>
+      </label>
+      <label class="ctrl-field">
+        <span data-text="layoutLabel">Layout</span>
+        <select id="posterLayout">
+          <option value="portrait" data-text="layoutPortrait">Portrait</option>
+          <option value="landscape" data-text="layoutLandscape">Landscape</option>
+        </select>
+      </label>
+      <label class="ctrl-check">
+        <input id="posterShowStats" type="checkbox" checked>
+        <span data-text="posterShowStats">Include summary stats</span>
+      </label>
+    </div>
+    <p class="dialog-note" data-text="posterPrivacyNote">Private notes are never printed onto the poster image.</p>
+    <div class="poster-preview-wrap">
+      <canvas id="posterCanvas" width="1200" height="1500" aria-label="Annual poster preview"></canvas>
+    </div>
+    <div class="dialog-actions">
+      <button id="downloadPoster" type="button" class="primary-btn" data-text="downloadPng">Download PNG</button>
+      <button id="sharePoster" type="button" class="secondary-btn" data-text="sharePoster">Share image</button>
+    </div>
+  </dialog>
+
+  <dialog id="backupDialog" aria-labelledby="backupTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="backupTitle" data-text="backupTitle">Backup &amp; restore</h2>
+      <button id="closeBackup" type="submit" class="icon-btn subtle-btn" aria-label="Close">×</button>
+    </form>
+    <p class="dialog-note" data-text="backupHint">Everything stays 100% in this browser. Export a JSON file regularly to safeguard or move your history.</p>
+    <div id="backupSummary" class="backup-summary tabular"></div>
+    <div class="dialog-actions vertical-actions">
+      <button id="exportJson" type="button" class="primary-btn full-btn" data-text="exportJson">Export JSON backup</button>
+      <button id="importJsonBtn" type="button" class="secondary-btn full-btn" data-text="importJson">Import / restore JSON</button>
+      <input id="importJsonFile" type="file" accept=".json,application/json" hidden>
+    </div>
+    <div id="importPreview" class="import-preview" hidden>
+      <p id="importPreviewText" class="tabular"></p>
+      <div class="dialog-actions">
+        <button id="confirmImportMerge" type="button" class="primary-btn" data-text="importMerge">Merge</button>
+        <button id="confirmImportReplace" type="button" class="secondary-btn" data-text="importReplace">Replace all</button>
+        <button id="cancelImport" type="button" class="secondary-btn" data-text="cancel">Cancel</button>
+      </div>
+    </div>
+    <div class="danger-zone">
+      <button id="clearAllData" type="button" class="danger-btn" data-text="clearAll">Erase all local data</button>
+    </div>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "appName": "Dot Year",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "errorGeneric": "Something went wrong. Your saved dots remain in this browser.",
+    "reload": "Reload",
+    "tracksBtn": "Tracks",
+    "less": "Less",
+    "more": "More",
+    "today": "Today",
+    "jumpToday": "Today",
+    "posterBtn": "Poster",
+    "shareBtn": "Share",
+    "backupBtn": "Backup",
+    "undo": "Undo",
+    "paletteLabel": "Palette",
+    "paletteSumi": "Sumi (Grayscale)",
+    "paletteEarth": "Earth (Clay)",
+    "paletteMoss": "Moss (Forest)",
+    "guideIntro": "Tap one dot (1–5) to log today in 3 seconds, and add an optional one-line note. Tap the active level again to clear it.",
+    "guideTracks": "Tap any day on the 365-day wall to review or backfill. Use Tracks to keep 1–3 calm habits in parallel.",
+    "guidePrivacy": "100% local storage with zero uploads and zero accounts. Export JSON under Backup to safeguard or move your history, or save a clean PNG poster.",
+    "tracksTitle": "Habit tracks (1–3)",
+    "tracksHint": "Keep up to 3 calm tracks. Deleting a track removes its dots (you can undo right away).",
+    "addTrack": "Add track",
+    "defaultTrack": "Daily",
+    "newTrackName": "Track {n}",
+    "deleteTrack": "Delete track",
+    "trackDeleted": "Track deleted",
+    "maxTracks": "Up to 3 tracks allowed.",
+    "cannotDeleteLast": "Keep at least 1 track.",
+    "posterTitle": "Export annual poster",
+    "layoutLabel": "Layout",
+    "layoutPortrait": "Portrait",
+    "layoutLandscape": "Landscape",
+    "posterShowStats": "Include summary stats",
+    "posterPrivacyNote": "Private notes are never printed onto the poster image.",
+    "downloadPng": "Download PNG",
+    "sharePoster": "Share image",
+    "backupTitle": "Backup & restore",
+    "backupHint": "Everything stays 100% in this browser. Export a JSON file regularly to safeguard or move your history.",
+    "exportJson": "Export JSON backup",
+    "importJson": "Import / restore JSON",
+    "importMerge": "Merge",
+    "importReplace": "Replace all",
+    "cancel": "Cancel",
+    "clearAll": "Erase all local data",
+    "clearAllConfirm": "Tap again to erase everything",
+    "notePlaceholder": "One-line note (optional)…",
+    "noteLabel": "Short note",
+    "prevYear": "Previous year",
+    "nextYear": "Next year",
+    "clearDay": "Clear day",
+    "levelLabel": "Level {n}",
+    "streakFmt": "Streak {n}d",
+    "longestFmt": "Best {n}d",
+    "loggedFmt": "{logged} / {total}",
+    "notesCountFmt": "{n} notes",
+    "clearedToast": "Cleared {date}",
+    "sharedToast": "Shared",
+    "copiedToast": "Link copied",
+    "copyFailed": "Could not copy link",
+    "exportedJson": "JSON backup downloaded",
+    "exportedPng": "PNG poster downloaded",
+    "importInvalid": "Invalid backup file.",
+    "importPreviewFmt": "Backup found: {tracks} tracks, {entries} dots, {notes} notes.",
+    "importDone": "Backup restored",
+    "erasedToast": "All local data erased",
+    "futureHint": "Upcoming",
+    "backupSummaryFmt": "{tracks} tracks · {entries} dots · {notes} notes",
+    "shareTitle": "Dot Year",
+    "shareText": "Dot Year — a quiet offline 365-day dot matrix journal.",
+    "posterSubtitle": "365-day dot wall",
+    "posterColophon": "Dot Year · Local-first · by TaiOne"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appName": "一格一記",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "errorGeneric": "發生預期外錯誤，已儲存的紀錄仍保留在本機瀏覽器。",
+    "reload": "重新載入",
+    "tracksBtn": "軌道",
+    "less": "淡",
+    "more": "濃",
+    "today": "今天",
+    "jumpToday": "回今天",
+    "posterBtn": "海報",
+    "shareBtn": "分享",
+    "backupBtn": "備份",
+    "undo": "復原",
+    "paletteLabel": "紙墨配色",
+    "paletteSumi": "水墨（灰階）",
+    "paletteEarth": "大地（陶土）",
+    "paletteMoss": "苔林（靜森）",
+    "guideIntro": "每天只需 3 秒：在底部點選 1～5 墨點強度，可選填一句短筆記。再點一次已選刻度即可清除。",
+    "guideTracks": "點擊點陣牆上任一天即可查看或補記。可在「軌道」建立 1～3 條並行習慣軌。",
+    "guidePrivacy": "100% 本機離線儲存、零上傳、免帳號。建議定期在「備份」匯出 JSON，或輸出乾淨的年度 PNG 海報。",
+    "tracksTitle": "習慣軌道（1～3 條）",
+    "tracksHint": "最多可留 3 條安靜的軌道。刪除軌道會一併移除其紀錄（可立即復原）。",
+    "addTrack": "新增軌道",
+    "defaultTrack": "日常",
+    "newTrackName": "軌道 {n}",
+    "deleteTrack": "刪除軌道",
+    "trackDeleted": "已刪除軌道",
+    "maxTracks": "最多支援 3 條軌道。",
+    "cannotDeleteLast": "至少需保留 1 條軌道。",
+    "posterTitle": "匯出年度海報",
+    "layoutLabel": "版面",
+    "layoutPortrait": "直式海報",
+    "layoutLandscape": "橫式海報",
+    "posterShowStats": "顯示統計數字",
+    "posterPrivacyNote": "私人短筆記絕不會印在海報圖片上。",
+    "downloadPng": "下載 PNG",
+    "sharePoster": "分享圖片",
+    "backupTitle": "備份與還原",
+    "backupHint": "所有資料 100% 留在此瀏覽器。定期匯出 JSON 檔案即可安心保存或跨裝置還原。",
+    "exportJson": "匯出 JSON 備份",
+    "importJson": "匯入／還原 JSON",
+    "importMerge": "合併匯入",
+    "importReplace": "全部取代",
+    "cancel": "取消",
+    "clearAll": "清空所有本機資料",
+    "clearAllConfirm": "再點一次確認清空",
+    "notePlaceholder": "選填一句短筆記…",
+    "noteLabel": "短筆記",
+    "prevYear": "上一年",
+    "nextYear": "下一年",
+    "clearDay": "清除當日",
+    "levelLabel": "強度 {n}",
+    "streakFmt": "連續 {n} 天",
+    "longestFmt": "最佳 {n} 天",
+    "loggedFmt": "{logged} / {total}",
+    "notesCountFmt": "{n} 則筆記",
+    "clearedToast": "已清除 {date}",
+    "sharedToast": "已分享",
+    "copiedToast": "已複製連結",
+    "copyFailed": "無法複製連結",
+    "exportedJson": "已下載 JSON 備份",
+    "exportedPng": "已下載 PNG 海報",
+    "importInvalid": "備份檔格式無效。",
+    "importPreviewFmt": "偵測到備份：{tracks} 條軌道、{entries} 個墨點、{notes} 則筆記。",
+    "importDone": "已還原備份",
+    "erasedToast": "已清空所有本機資料",
+    "futureHint": "未來日期",
+    "backupSummaryFmt": "{tracks} 條軌道 · {entries} 個墨點 · {notes} 則筆記",
+    "shareTitle": "一格一記 365 點陣牆",
+    "shareText": "一格一記 — 安靜、100% 離線的 365 天點陣微紀錄。",
+    "posterSubtitle": "365 點陣牆",
+    "posterColophon": "一格一記 · 本機離線 · by TaiOne"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appName": "一格一记",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "errorGeneric": "发生意外错误，已保存的记录仍保留在本机浏览器。",
+    "reload": "重新加载",
+    "tracksBtn": "轨道",
+    "less": "淡",
+    "more": "浓",
+    "today": "今天",
+    "jumpToday": "回今天",
+    "posterBtn": "海报",
+    "shareBtn": "分享",
+    "backupBtn": "备份",
+    "undo": "撤销",
+    "paletteLabel": "纸墨配色",
+    "paletteSumi": "水墨（灰阶）",
+    "paletteEarth": "大地（陶土）",
+    "paletteMoss": "苔林（静森）",
+    "guideIntro": "每天只需 3 秒：在底部点选 1～5 墨点强度，可选填一句短笔记。再点一次已选刻度即可清除。",
+    "guideTracks": "点击点阵墙上任意一天即可查看或补记。可在“轨道”建立 1～3 条并行习惯轨。",
+    "guidePrivacy": "100% 本机离线存储、零上传、免账号。建议定期在“备份”导出 JSON，或输出干净的年度 PNG 海报。",
+    "tracksTitle": "习惯轨道（1～3 条）",
+    "tracksHint": "最多可留 3 条安静的轨道。删除轨道会一并移除其记录（可立即撤销）。",
+    "addTrack": "新增轨道",
+    "defaultTrack": "日常",
+    "newTrackName": "轨道 {n}",
+    "deleteTrack": "删除轨道",
+    "trackDeleted": "已删除轨道",
+    "maxTracks": "最多支持 3 条轨道。",
+    "cannotDeleteLast": "至少需保留 1 条轨道。",
+    "posterTitle": "导出年度海报",
+    "layoutLabel": "版面",
+    "layoutPortrait": "竖版海报",
+    "layoutLandscape": "横版海报",
+    "posterShowStats": "显示统计数字",
+    "posterPrivacyNote": "私人短笔记绝不会印在海报图片上。",
+    "downloadPng": "下载 PNG",
+    "sharePoster": "分享图片",
+    "backupTitle": "备份与还原",
+    "backupHint": "所有数据 100% 留在此浏览器。定期导出 JSON 文件即可安心保存或跨设备还原。",
+    "exportJson": "导出 JSON 备份",
+    "importJson": "导入／还原 JSON",
+    "importMerge": "合并导入",
+    "importReplace": "全部替换",
+    "cancel": "取消",
+    "clearAll": "清空所有本机数据",
+    "clearAllConfirm": "再点一次确认清空",
+    "notePlaceholder": "选填一句短笔记…",
+    "noteLabel": "短笔记",
+    "prevYear": "上一年",
+    "nextYear": "下一年",
+    "clearDay": "清除当日",
+    "levelLabel": "强度 {n}",
+    "streakFmt": "连续 {n} 天",
+    "longestFmt": "最佳 {n} 天",
+    "loggedFmt": "{logged} / {total}",
+    "notesCountFmt": "{n} 则笔记",
+    "clearedToast": "已清除 {date}",
+    "sharedToast": "已分享",
+    "copiedToast": "已复制链接",
+    "copyFailed": "无法复制链接",
+    "exportedJson": "已下载 JSON 备份",
+    "exportedPng": "已下载 PNG 海报",
+    "importInvalid": "备份文件格式无效。",
+    "importPreviewFmt": "检测到备份：{tracks} 条轨道、{entries} 个墨点、{notes} 则笔记。",
+    "importDone": "已还原备份",
+    "erasedToast": "已清空所有本机数据",
+    "futureHint": "未来日期",
+    "backupSummaryFmt": "{tracks} 条轨道 · {entries} 个墨点 · {notes} 则笔记",
+    "shareTitle": "一格一记 365 点阵墙",
+    "shareText": "一格一记 — 安静、100% 离线的 365 天点阵微记录。",
+    "posterSubtitle": "365 点阵墙",
+    "posterColophon": "一格一记 · 本机离线 · by TaiOne"
+  },
+  "ja": {
+    "name": "日本語",
+    "appName": "ドットイヤー",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "errorGeneric": "予期しないエラーが発生しました。保存した記録はブラウザに残っています。",
+    "reload": "再読み込み",
+    "tracksBtn": "トラック",
+    "less": "淡",
+    "more": "濃",
+    "today": "今日",
+    "jumpToday": "今日へ",
+    "posterBtn": "ポスター",
+    "shareBtn": "共有",
+    "backupBtn": "バックアップ",
+    "undo": "元に戻す",
+    "paletteLabel": "配色",
+    "paletteSumi": "墨（グレースケール）",
+    "paletteEarth": "大地（クレイ）",
+    "paletteMoss": "苔（フォレスト）",
+    "guideIntro": "毎日3秒：1〜5の濃さをタップし、ひとことメモ（任意）を添えるだけ。同じ濃さをもう一度タップすると消せます。",
+    "guideTracks": "ドットをタップして確認・追記できます。「トラック」で1〜3個の習慣を並行して記録できます。",
+    "guidePrivacy": "完全に端末内保存・アップロードなし・登録不要。定期的に JSON を書き出し、きれいな年間 PNG ポスターも作成できます。",
+    "tracksTitle": "習慣トラック（1〜3）",
+    "tracksHint": "最大3つまで記録できます。削除してもすぐ元に戻せます。",
+    "addTrack": "トラック追加",
+    "defaultTrack": "日常",
+    "newTrackName": "トラック {n}",
+    "deleteTrack": "削除",
+    "trackDeleted": "トラックを削除しました",
+    "maxTracks": "トラックは最大3つまでです。",
+    "cannotDeleteLast": "最低1つのトラックが必要です。",
+    "posterTitle": "年間ポスターを書き出し",
+    "layoutLabel": "レイアウト",
+    "layoutPortrait": "縦長",
+    "layoutLandscape": "横長",
+    "posterShowStats": "統計を含める",
+    "posterPrivacyNote": "ひとことメモはポスター画像に出力されません。",
+    "downloadPng": "PNG を保存",
+    "sharePoster": "画像を共有",
+    "backupTitle": "バックアップと復元",
+    "backupHint": "データはすべてこのブラウザ内にのみ保存されます。JSON を定期的に書き出して保管してください。",
+    "exportJson": "JSON を書き出し",
+    "importJson": "JSON を読み込み",
+    "importMerge": "結合",
+    "importReplace": "すべて置換",
+    "cancel": "キャンセル",
+    "clearAll": "全データを消去",
+    "clearAllConfirm": "もう一度タップして消去",
+    "notePlaceholder": "ひとことメモ（任意）…",
+    "noteLabel": "メモ",
+    "prevYear": "前年",
+    "nextYear": "翌年",
+    "clearDay": "この日を消去",
+    "levelLabel": "レベル {n}",
+    "streakFmt": "連続 {n}日",
+    "longestFmt": "最長 {n}日",
+    "loggedFmt": "{logged} / {total}",
+    "notesCountFmt": "メモ {n}件",
+    "clearedToast": "{date} を消去",
+    "sharedToast": "共有しました",
+    "copiedToast": "リンクをコピーしました",
+    "copyFailed": "コピーできませんでした",
+    "exportedJson": "JSON バックアップを保存しました",
+    "exportedPng": "PNG ポスターを保存しました",
+    "importInvalid": "バックアップ形式が無効です。",
+    "importPreviewFmt": "確認：{tracks} トラック・{entries} ドット・メモ {notes}件",
+    "importDone": "復元しました",
+    "erasedToast": "全データを消去しました",
+    "futureHint": "未来",
+    "backupSummaryFmt": "{tracks} トラック · {entries} ドット · メモ {notes}件",
+    "shareTitle": "ドットイヤー 365",
+    "shareText": "ドットイヤー — 静かで完全オフラインの365日ドット記録。",
+    "posterSubtitle": "365 ドットウォール",
+    "posterColophon": "ドットイヤー · オフライン · by TaiOne"
+  },
+  "ko": {
+    "name": "한국어",
+    "appName": "도트 이어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "errorGeneric": "오류가 발생했습니다. 저장된 기록은 브라우저에 남아 있습니다.",
+    "reload": "새로고침",
+    "tracksBtn": "트랙",
+    "less": "연함",
+    "more": "진함",
+    "today": "오늘",
+    "jumpToday": "오늘로",
+    "posterBtn": "포스터",
+    "shareBtn": "공유",
+    "backupBtn": "백업",
+    "undo": "실행취소",
+    "paletteLabel": "색상",
+    "paletteSumi": "먹빛 (그레이)",
+    "paletteEarth": "대지 (테라)",
+    "paletteMoss": "이끼 (포레스트)",
+    "guideIntro": "하루 3초: 1~5 농도를 탭하고 짧은 메모(선택)를 적으세요. 같은 단계를 다시 누르면 지워집니다.",
+    "guideTracks": "365일 점을 눌러 확인하거나 보충 기록하세요. 트랙에서 1~3개의 습관을 나란히 관리할 수 있습니다.",
+    "guidePrivacy": "100% 기기 내 저장, 업로드 없음, 계정 불필요. JSON 백업과 깔끔한 연간 PNG 포스터를 지원합니다.",
+    "tracksTitle": "습관 트랙 (1~3)",
+    "tracksHint": "최대 3개까지 유지할 수 있습니다. 삭제 직후 바로 실행 취소할 수 있습니다.",
+    "addTrack": "트랙 추가",
+    "defaultTrack": "일상",
+    "newTrackName": "트랙 {n}",
+    "deleteTrack": "삭제",
+    "trackDeleted": "트랙이 삭제되었습니다",
+    "maxTracks": "트랙은 최대 3개까지 가능합니다.",
+    "cannotDeleteLast": "최소 1개의 트랙이 필요합니다.",
+    "posterTitle": "연간 포스터 내보내기",
+    "layoutLabel": "레이아웃",
+    "layoutPortrait": "세로형",
+    "layoutLandscape": "가로형",
+    "posterShowStats": "통계 포함",
+    "posterPrivacyNote": "개인 메모는 포스터 이미지에 표시되지 않습니다.",
+    "downloadPng": "PNG 저장",
+    "sharePoster": "이미지 공유",
+    "backupTitle": "백업 및 복원",
+    "backupHint": "모든 데이터는 이 브라우저에만 저장됩니다. 정기적으로 JSON 파일을 백업하세요.",
+    "exportJson": "JSON 백업 내보내기",
+    "importJson": "JSON 가져오기",
+    "importMerge": "병합",
+    "importReplace": "모두 덮어쓰기",
+    "cancel": "취소",
+    "clearAll": "모든 로컬 데이터 삭제",
+    "clearAllConfirm": "한 번 더 눌러 삭제",
+    "notePlaceholder": "한 줄 메모 (선택)…",
+    "noteLabel": "메모",
+    "prevYear": "이전 해",
+    "nextYear": "다음 해",
+    "clearDay": "하루 지우기",
+    "levelLabel": "단계 {n}",
+    "streakFmt": "연속 {n}일",
+    "longestFmt": "최고 {n}일",
+    "loggedFmt": "{logged} / {total}",
+    "notesCountFmt": "메모 {n}개",
+    "clearedToast": "{date} 삭제됨",
+    "sharedToast": "공유됨",
+    "copiedToast": "링크 복사됨",
+    "copyFailed": "복사 실패",
+    "exportedJson": "JSON 백업 저장됨",
+    "exportedPng": "PNG 포스터 저장됨",
+    "importInvalid": "잘못된 백업 파일입니다.",
+    "importPreviewFmt": "백업 확인: 트랙 {tracks}개, 점 {entries}개, 메모 {notes}개.",
+    "importDone": "복원 완료",
+    "erasedToast": "모든 데이터 삭제됨",
+    "futureHint": "예정",
+    "backupSummaryFmt": "트랙 {tracks}개 · 점 {entries}개 · 메모 {notes}개",
+    "shareTitle": "도트 이어 365",
+    "shareText": "도트 이어 — 조용한 100% 오프라인 365일 도트 기록.",
+    "posterSubtitle": "365 도트 월",
+    "posterColophon": "도트 이어 · 오프라인 · by TaiOne"
+  },
+  "es": {
+    "name": "Español",
+    "appName": "Año de Puntos",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "errorGeneric": "Algo salió mal. Tus registros siguen guardados en este navegador.",
+    "reload": "Recargar",
+    "tracksBtn": "Pistas",
+    "less": "Menos",
+    "more": "Más",
+    "today": "Hoy",
+    "jumpToday": "Hoy",
+    "posterBtn": "Póster",
+    "shareBtn": "Compartir",
+    "backupBtn": "Copia",
+    "undo": "Deshacer",
+    "paletteLabel": "Paleta",
+    "paletteSumi": "Sumi (Gris)",
+    "paletteEarth": "Tierra (Arcilla)",
+    "paletteMoss": "Musgo (Bosque)",
+    "guideIntro": "Toca un nivel (1–5) en 3 segundos y añade una nota breve opcional. Vuelve a tocar el nivel activo para borrarlo.",
+    "guideTracks": "Toca cualquier día del muro de 365 puntos para revisar o completar. Crea de 1 a 3 hábitos en Pistas.",
+    "guidePrivacy": "100% local, sin subidas ni cuentas. Exporta JSON en Copia para resguardar tus datos o guarda un póster PNG.",
+    "tracksTitle": "Pistas de hábito (1–3)",
+    "tracksHint": "Mantén hasta 3 pistas. Si borras una, puedes deshacerlo al instante.",
+    "addTrack": "Añadir pista",
+    "defaultTrack": "Diario",
+    "newTrackName": "Pista {n}",
+    "deleteTrack": "Eliminar",
+    "trackDeleted": "Pista eliminada",
+    "maxTracks": "Máximo 3 pistas.",
+    "cannotDeleteLast": "Conserva al menos 1 pista.",
+    "posterTitle": "Exportar póster anual",
+    "layoutLabel": "Formato",
+    "layoutPortrait": "Vertical",
+    "layoutLandscape": "Horizontal",
+    "posterShowStats": "Incluir resumen",
+    "posterPrivacyNote": "Las notas privadas nunca se imprimen en el póster.",
+    "downloadPng": "Descargar PNG",
+    "sharePoster": "Compartir imagen",
+    "backupTitle": "Copia y restauración",
+    "backupHint": "Todo queda en este navegador. Exporta un archivo JSON con regularidad.",
+    "exportJson": "Exportar copia JSON",
+    "importJson": "Importar / restaurar JSON",
+    "importMerge": "Combinar",
+    "importReplace": "Reemplazar todo",
+    "cancel": "Cancelar",
+    "clearAll": "Borrar todos los datos locales",
+    "clearAllConfirm": "Toca de nuevo para borrar todo",
+    "notePlaceholder": "Nota breve (opcional)…",
+    "noteLabel": "Nota breve",
+    "prevYear": "Año anterior",
+    "nextYear": "Año siguiente",
+    "clearDay": "Borrar día",
+    "levelLabel": "Nivel {n}",
+    "streakFmt": "Racha {n}d",
+    "longestFmt": "Mejor {n}d",
+    "loggedFmt": "{logged} / {total}",
+    "notesCountFmt": "{n} notas",
+    "clearedToast": "{date} borrado",
+    "sharedToast": "Compartido",
+    "copiedToast": "Enlace copiado",
+    "copyFailed": "No se pudo copiar",
+    "exportedJson": "Copia JSON descargada",
+    "exportedPng": "Póster PNG descargado",
+    "importInvalid": "Archivo de copia inválido.",
+    "importPreviewFmt": "Copia detectada: {tracks} pistas, {entries} puntos, {notes} notas.",
+    "importDone": "Copia restaurada",
+    "erasedToast": "Datos locales borrados",
+    "futureHint": "Futuro",
+    "backupSummaryFmt": "{tracks} pistas · {entries} puntos · {notes} notas",
+    "shareTitle": "Año de Puntos",
+    "shareText": "Año de Puntos — un diario sereno y offline de 365 puntos.",
+    "posterSubtitle": "Muro de 365 puntos",
+    "posterColophon": "Año de Puntos · Local · by TaiOne"
+  },
+  "pt": {
+    "name": "Português",
+    "appName": "Ano em Pontos",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "errorGeneric": "Algo deu errado. Seus pontos continuam salvos neste navegador.",
+    "reload": "Recarregar",
+    "tracksBtn": "Trilhas",
+    "less": "Menos",
+    "more": "Mais",
+    "today": "Hoje",
+    "jumpToday": "Hoje",
+    "posterBtn": "Pôster",
+    "shareBtn": "Compartilhar",
+    "backupBtn": "Backup",
+    "undo": "Desfazer",
+    "paletteLabel": "Paleta",
+    "paletteSumi": "Sumi (Cinza)",
+    "paletteEarth": "Terra (Argila)",
+    "paletteMoss": "Musgo (Mata)",
+    "guideIntro": "Toque em um nível (1–5) em 3 segundos e escreva uma nota opcional. Toque no nível ativo novamente para limpar.",
+    "guideTracks": "Toque em qualquer dia no mural de 365 dias para revisar ou preencher. Crie 1–3 hábitos em Trilhas.",
+    "guidePrivacy": "100% local, sem envios e sem conta. Exporte JSON em Backup ou gere um pôster PNG limpo.",
+    "tracksTitle": "Trilhas de hábito (1–3)",
+    "tracksHint": "Mantenha até 3 trilhas. Excluir pode ser desfeito logo em seguida.",
+    "addTrack": "Adicionar trilha",
+    "defaultTrack": "Diário",
+    "newTrackName": "Trilha {n}",
+    "deleteTrack": "Excluir",
+    "trackDeleted": "Trilha excluída",
+    "maxTracks": "Máximo de 3 trilhas.",
+    "cannotDeleteLast": "Mantenha pelo menos 1 trilha.",
+    "posterTitle": "Exportar pôster anual",
+    "layoutLabel": "Layout",
+    "layoutPortrait": "Retrato",
+    "layoutLandscape": "Paisagem",
+    "posterShowStats": "Incluir estatísticas",
+    "posterPrivacyNote": "Notas privadas nunca aparecem no pôster.",
+    "downloadPng": "Baixar PNG",
+    "sharePoster": "Compartilhar imagem",
+    "backupTitle": "Backup e restauração",
+    "backupHint": "Tudo fica 100% neste navegador. Exporte um arquivo JSON regularmente.",
+    "exportJson": "Exportar backup JSON",
+    "importJson": "Importar / restaurar JSON",
+    "importMerge": "Mesclar",
+    "importReplace": "Substituir tudo",
+    "cancel": "Cancelar",
+    "clearAll": "Apagar todos os dados locais",
+    "clearAllConfirm": "Toque novamente para apagar tudo",
+    "notePlaceholder": "Nota de uma linha (opcional)…",
+    "noteLabel": "Nota curta",
+    "prevYear": "Ano anterior",
+    "nextYear": "Próximo ano",
+    "clearDay": "Limpar dia",
+    "levelLabel": "Nível {n}",
+    "streakFmt": "Série {n}d",
+    "longestFmt": "Recorde {n}d",
+    "loggedFmt": "{logged} / {total}",
+    "notesCountFmt": "{n} notas",
+    "clearedToast": "{date} limpo",
+    "sharedToast": "Compartilhado",
+    "copiedToast": "Link copiado",
+    "copyFailed": "Falha ao copiar",
+    "exportedJson": "Backup JSON baixado",
+    "exportedPng": "Pôster PNG baixado",
+    "importInvalid": "Arquivo de backup inválido.",
+    "importPreviewFmt": "Backup encontrado: {tracks} trilhas, {entries} pontos, {notes} notas.",
+    "importDone": "Backup restaurado",
+    "erasedToast": "Dados locais apagados",
+    "futureHint": "Futuro",
+    "backupSummaryFmt": "{tracks} trilhas · {entries} pontos · {notes} notas",
+    "shareTitle": "Ano em Pontos",
+    "shareText": "Ano em Pontos — um diário sereno e offline de 365 pontos.",
+    "posterSubtitle": "Mural de 365 pontos",
+    "posterColophon": "Ano em Pontos · Local · by TaiOne"
+  },
+  "fr": {
+    "name": "Français",
+    "appName": "Année en Points",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "errorGeneric": "Une erreur est survenue. Vos points restent enregistrés dans ce navigateur.",
+    "reload": "Recharger",
+    "tracksBtn": "Pistes",
+    "less": "Moins",
+    "more": "Plus",
+    "today": "Aujourd’hui",
+    "jumpToday": "Aujourd’hui",
+    "posterBtn": "Affiche",
+    "shareBtn": "Partager",
+    "backupBtn": "Sauvegarde",
+    "undo": "Annuler",
+    "paletteLabel": "Palette",
+    "paletteSumi": "Sumi (Gris)",
+    "paletteEarth": "Terre (Argile)",
+    "paletteMoss": "Mousse (Forêt)",
+    "guideIntro": "Touchez un niveau (1–5) en 3 secondes et ajoutez une note facultative. Retouchez le niveau actif pour l’effacer.",
+    "guideTracks": "Touchez un jour sur le mur de 365 points pour consulter ou compléter. Créez 1 à 3 habitudes dans Pistes.",
+    "guidePrivacy": "100 % local, sans envoi ni compte. Exportez vos données en JSON ou générez une affiche PNG épurée.",
+    "tracksTitle": "Pistes d’habitudes (1–3)",
+    "tracksHint": "Gardez jusqu’à 3 pistes. La suppression peut être annulée immédiatement.",
+    "addTrack": "Ajouter une piste",
+    "defaultTrack": "Quotidien",
+    "newTrackName": "Piste {n}",
+    "deleteTrack": "Supprimer",
+    "trackDeleted": "Piste supprimée",
+    "maxTracks": "3 pistes maximum.",
+    "cannotDeleteLast": "Conservez au moins 1 piste.",
+    "posterTitle": "Exporter l’affiche annuelle",
+    "layoutLabel": "Format",
+    "layoutPortrait": "Portrait",
+    "layoutLandscape": "Paysage",
+    "posterShowStats": "Inclure les statistiques",
+    "posterPrivacyNote": "Les notes privées ne sont jamais imprimées sur l’affiche.",
+    "downloadPng": "Télécharger PNG",
+    "sharePoster": "Partager l’image",
+    "backupTitle": "Sauvegarde et restauration",
+    "backupHint": "Tout reste 100 % dans ce navigateur. Exportez régulièrement un fichier JSON.",
+    "exportJson": "Exporter JSON",
+    "importJson": "Importer / restaurer JSON",
+    "importMerge": "Fusionner",
+    "importReplace": "Tout remplacer",
+    "cancel": "Annuler",
+    "clearAll": "Effacer toutes les données",
+    "clearAllConfirm": "Retouchez pour tout effacer",
+    "notePlaceholder": "Note courte (facultatif)…",
+    "noteLabel": "Note courte",
+    "prevYear": "Année précédente",
+    "nextYear": "Année suivante",
+    "clearDay": "Effacer ce jour",
+    "levelLabel": "Niveau {n}",
+    "streakFmt": "Série {n}j",
+    "longestFmt": "Record {n}j",
+    "loggedFmt": "{logged} / {total}",
+    "notesCountFmt": "{n} notes",
+    "clearedToast": "{date} effacé",
+    "sharedToast": "Partagé",
+    "copiedToast": "Lien copié",
+    "copyFailed": "Copie impossible",
+    "exportedJson": "Sauvegarde JSON téléchargée",
+    "exportedPng": "Affiche PNG téléchargée",
+    "importInvalid": "Fichier de sauvegarde invalide.",
+    "importPreviewFmt": "Trouvé : {tracks} pistes, {entries} points, {notes} notes.",
+    "importDone": "Sauvegarde restaurée",
+    "erasedToast": "Données locales effacées",
+    "futureHint": "À venir",
+    "backupSummaryFmt": "{tracks} pistes · {entries} points · {notes} notes",
+    "shareTitle": "Année en Points",
+    "shareText": "Année en Points — un journal hors ligne de 365 points.",
+    "posterSubtitle": "Mur de 365 points",
+    "posterColophon": "Année en Points · Local · by TaiOne"
+  },
+  "de": {
+    "name": "Deutsch",
+    "appName": "Punktejahr",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "errorGeneric": "Ein Fehler ist aufgetreten. Deine Einträge bleiben im Browser gespeichert.",
+    "reload": "Neu laden",
+    "tracksBtn": "Spuren",
+    "less": "Weniger",
+    "more": "Mehr",
+    "today": "Heute",
+    "jumpToday": "Heute",
+    "posterBtn": "Poster",
+    "shareBtn": "Teilen",
+    "backupBtn": "Sicherung",
+    "undo": "Rückgängig",
+    "paletteLabel": "Farbton",
+    "paletteSumi": "Sumi (Graustufen)",
+    "paletteEarth": "Erde (Ton)",
+    "paletteMoss": "Moos (Wald)",
+    "guideIntro": "Tippe eine Stufe (1–5) in 3 Sekunden und ergänze optional eine Kurznotiz. Nochmal tippen löscht die Stufe.",
+    "guideTracks": "Tippe auf einen Tag der 365-Tage-Wand zum Nachsehen oder Nachtragen. Nutze Spuren für 1–3 Gewohnheiten.",
+    "guidePrivacy": "100 % lokal ohne Upload oder Konto. Sichere alles als JSON oder exportiere ein klares PNG-Poster.",
+    "tracksTitle": "Gewohnheitsspuren (1–3)",
+    "tracksHint": "Bis zu 3 Spuren. Das Löschen kann sofort rückgängig gemacht werden.",
+    "addTrack": "Spur hinzufügen",
+    "defaultTrack": "Täglich",
+    "newTrackName": "Spur {n}",
+    "deleteTrack": "Löschen",
+    "trackDeleted": "Spur gelöscht",
+    "maxTracks": "Maximal 3 Spuren.",
+    "cannotDeleteLast": "Mindestens 1 Spur behalten.",
+    "posterTitle": "Jahresposter exportieren",
+    "layoutLabel": "Layout",
+    "layoutPortrait": "Hochformat",
+    "layoutLandscape": "Querformat",
+    "posterShowStats": "Statistik anzeigen",
+    "posterPrivacyNote": "Private Notizen erscheinen nie auf dem Poster.",
+    "downloadPng": "PNG laden",
+    "sharePoster": "Bild teilen",
+    "backupTitle": "Sicherung & Wiederherstellung",
+    "backupHint": "Alle Daten bleiben lokal in diesem Browser. Exportiere regelmäßig eine JSON-Sicherung.",
+    "exportJson": "JSON exportieren",
+    "importJson": "JSON importieren",
+    "importMerge": "Zusammenführen",
+    "importReplace": "Alles ersetzen",
+    "cancel": "Abbrechen",
+    "clearAll": "Alle lokalen Daten löschen",
+    "clearAllConfirm": "Zum Löschen erneut tippen",
+    "notePlaceholder": "Kurznotiz (optional)…",
+    "noteLabel": "Kurznotiz",
+    "prevYear": "Vorjahr",
+    "nextYear": "Nächstes Jahr",
+    "clearDay": "Tag löschen",
+    "levelLabel": "Stufe {n}",
+    "streakFmt": "Serie {n}T",
+    "longestFmt": "Beste {n}T",
+    "loggedFmt": "{logged} / {total}",
+    "notesCountFmt": "{n} Notizen",
+    "clearedToast": "{date} gelöscht",
+    "sharedToast": "Geteilt",
+    "copiedToast": "Link kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen",
+    "exportedJson": "JSON-Sicherung geladen",
+    "exportedPng": "PNG-Poster geladen",
+    "importInvalid": "Ungültige Sicherungsdatei.",
+    "importPreviewFmt": "Gefunden: {tracks} Spuren, {entries} Punkte, {notes} Notizen.",
+    "importDone": "Wiederhergestellt",
+    "erasedToast": "Lokale Daten gelöscht",
+    "futureHint": "Zukunft",
+    "backupSummaryFmt": "{tracks} Spuren · {entries} Punkte · {notes} Notizen",
+    "shareTitle": "Punktejahr 365",
+    "shareText": "Punktejahr — ein ruhiges Offline-365-Tage-Punkteraster.",
+    "posterSubtitle": "365-Punkte-Wand",
+    "posterColophon": "Punktejahr · Lokal · by TaiOne"
+  },
+  "it": {
+    "name": "Italiano",
+    "appName": "Anno a Punti",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "errorGeneric": "Errore imprevisto. I dati restano salvati nel browser.",
+    "reload": "Ricarica",
+    "tracksBtn": "Tracce",
+    "less": "Meno",
+    "more": "Più",
+    "today": "Oggi",
+    "jumpToday": "Oggi",
+    "posterBtn": "Poster",
+    "shareBtn": "Condividi",
+    "backupBtn": "Backup",
+    "undo": "Annulla",
+    "paletteLabel": "Tavolozza",
+    "paletteSumi": "Sumi (Grigi)",
+    "paletteEarth": "Terra (Argilla)",
+    "paletteMoss": "Muschio (Bosco)",
+    "guideIntro": "Tocca un livello (1–5) in 3 secondi e aggiungi una nota opzionale. Tocca di nuovo il livello attivo per cancellarlo.",
+    "guideTracks": "Tocca un giorno sulla griglia di 365 punti per rivedere o aggiornare. Usa Tracce per 1–3 abitudini.",
+    "guidePrivacy": "100% locale, nessun upload, nessun account. Esporta JSON o salva un poster PNG pulito.",
+    "tracksTitle": "Tracce abitudini (1–3)",
+    "tracksHint": "Fino a 3 tracce. Puoi annullare subito un’eliminazione.",
+    "addTrack": "Aggiungi traccia",
+    "defaultTrack": "Quotidiano",
+    "newTrackName": "Traccia {n}",
+    "deleteTrack": "Elimina",
+    "trackDeleted": "Traccia eliminata",
+    "maxTracks": "Massimo 3 tracce.",
+    "cannotDeleteLast": "Mantieni almeno 1 traccia.",
+    "posterTitle": "Esporta poster annuale",
+    "layoutLabel": "Formato",
+    "layoutPortrait": "Verticale",
+    "layoutLandscape": "Orizzontale",
+    "posterShowStats": "Includi statistiche",
+    "posterPrivacyNote": "Le note private non compaiono mai nel poster.",
+    "downloadPng": "Scarica PNG",
+    "sharePoster": "Condividi immagine",
+    "backupTitle": "Backup e ripristino",
+    "backupHint": "Tutto resta nel browser. Esporta regolarmente un file JSON.",
+    "exportJson": "Esporta JSON",
+    "importJson": "Importa / ripristina JSON",
+    "importMerge": "Unisci",
+    "importReplace": "Sostituisci tutto",
+    "cancel": "Annulla",
+    "clearAll": "Cancella tutti i dati locali",
+    "clearAllConfirm": "Tocca di nuovo per cancellare",
+    "notePlaceholder": "Nota breve (opzionale)…",
+    "noteLabel": "Nota breve",
+    "prevYear": "Anno precedente",
+    "nextYear": "Anno successivo",
+    "clearDay": "Cancella giorno",
+    "levelLabel": "Livello {n}",
+    "streakFmt": "Serie {n}g",
+    "longestFmt": "Migliore {n}g",
+    "loggedFmt": "{logged} / {total}",
+    "notesCountFmt": "{n} note",
+    "clearedToast": "{date} cancellato",
+    "sharedToast": "Condiviso",
+    "copiedToast": "Link copiato",
+    "copyFailed": "Copia non riuscita",
+    "exportedJson": "Backup JSON scaricato",
+    "exportedPng": "Poster PNG scaricato",
+    "importInvalid": "File di backup non valido.",
+    "importPreviewFmt": "Backup trovato: {tracks} tracce, {entries} punti, {notes} note.",
+    "importDone": "Backup ripristinato",
+    "erasedToast": "Dati locali cancellati",
+    "futureHint": "Futuro",
+    "backupSummaryFmt": "{tracks} tracce · {entries} punti · {notes} note",
+    "shareTitle": "Anno a Punti",
+    "shareText": "Anno a Punti — diario offline di 365 punti.",
+    "posterSubtitle": "Parete di 365 punti",
+    "posterColophon": "Anno a Punti · Locale · by TaiOne"
+  },
+  "ru": {
+    "name": "Русский",
+    "appName": "Год в точках",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "errorGeneric": "Произошла ошибка. Ваши записи сохранены в браузере.",
+    "reload": "Обновить",
+    "tracksBtn": "Треки",
+    "less": "Меньше",
+    "more": "Больше",
+    "today": "Сегодня",
+    "jumpToday": "Сегодня",
+    "posterBtn": "Постер",
+    "shareBtn": "Поделиться",
+    "backupBtn": "Копия",
+    "undo": "Отменить",
+    "paletteLabel": "Палитра",
+    "paletteSumi": "Суми (Серый)",
+    "paletteEarth": "Земля (Глина)",
+    "paletteMoss": "Мох (Лес)",
+    "guideIntro": "Отметьте уровень (1–5) за 3 секунды и добавьте заметку по желанию. Повторное нажатие очищает день.",
+    "guideTracks": "Нажмите на любой день в сетке 365 точек. Ведите от 1 до 3 привычек в «Треки».",
+    "guidePrivacy": "100% локально, без загрузок и аккаунтов. Сохраняйте копию JSON или постер PNG.",
+    "tracksTitle": "Треки привычек (1–3)",
+    "tracksHint": "До 3 треков. Удаление можно сразу отменить.",
+    "addTrack": "Добавить трек",
+    "defaultTrack": "Ежедневно",
+    "newTrackName": "Трек {n}",
+    "deleteTrack": "Удалить",
+    "trackDeleted": "Трек удалён",
+    "maxTracks": "Максимум 3 трека.",
+    "cannotDeleteLast": "Нужен хотя бы 1 трек.",
+    "posterTitle": "Экспорт годового постера",
+    "layoutLabel": "Формат",
+    "layoutPortrait": "Вертикальный",
+    "layoutLandscape": "Горизонтальный",
+    "posterShowStats": "Показать статистику",
+    "posterPrivacyNote": "Личные заметки не печатаются на постере.",
+    "downloadPng": "Скачать PNG",
+    "sharePoster": "Поделиться",
+    "backupTitle": "Резервная копия",
+    "backupHint": "Все данные хранятся только в этом браузере. Регулярно экспортируйте JSON.",
+    "exportJson": "Экспорт JSON",
+    "importJson": "Импорт JSON",
+    "importMerge": "Объединить",
+    "importReplace": "Заменить всё",
+    "cancel": "Отмена",
+    "clearAll": "Удалить все локальные данные",
+    "clearAllConfirm": "Нажмите ещё раз для удаления",
+    "notePlaceholder": "Короткая заметка (необязательно)…",
+    "noteLabel": "Заметка",
+    "prevYear": "Предыдущий год",
+    "nextYear": "Следующий год",
+    "clearDay": "Очистить день",
+    "levelLabel": "Уровень {n}",
+    "streakFmt": "Серия {n}д",
+    "longestFmt": "Рекорд {n}д",
+    "loggedFmt": "{logged} / {total}",
+    "notesCountFmt": "{n} заметок",
+    "clearedToast": "{date} очищено",
+    "sharedToast": "Отправлено",
+    "copiedToast": "Ссылка скопирована",
+    "copyFailed": "Не удалось скопировать",
+    "exportedJson": "JSON-копия скачана",
+    "exportedPng": "PNG-постер скачан",
+    "importInvalid": "Неверный файл копии.",
+    "importPreviewFmt": "Найдено: {tracks} треков, {entries} точек, {notes} заметок.",
+    "importDone": "Восстановлено",
+    "erasedToast": "Локальные данные удалены",
+    "futureHint": "Впереди",
+    "backupSummaryFmt": "{tracks} треков · {entries} точек · {notes} заметок",
+    "shareTitle": "Год в точках 365",
+    "shareText": "Год в точках — тихий офлайн-дневник 365 дней.",
+    "posterSubtitle": "Стена 365 точек",
+    "posterColophon": "Год в точках · Локально · by TaiOne"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "appName": "Nokta Yılı",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "errorGeneric": "Bir hata oluştu. Kayıtlı verileriniz tarayıcıda güvende.",
+    "reload": "Yenile",
+    "tracksBtn": "Seriler",
+    "less": "Az",
+    "more": "Çok",
+    "today": "Bugün",
+    "jumpToday": "Bugün",
+    "posterBtn": "Poster",
+    "shareBtn": "Paylaş",
+    "backupBtn": "Yedek",
+    "undo": "Geri al",
+    "paletteLabel": "Palet",
+    "paletteSumi": "Sumi (Gri)",
+    "paletteEarth": "Toprak (Kil)",
+    "paletteMoss": "Yosun (Orman)",
+    "guideIntro": "3 saniyede 1–5 arası bir nokta seçin, isterseniz kısa bir not ekleyin. Aynı seviyeye tekrar dokununca silinir.",
+    "guideTracks": "365 günlük duvarın herhangi bir gününe dokunup düzenleyebilirsiniz. 1–3 alışkanlık serisi tutun.",
+    "guidePrivacy": "%100 yerel depolama, yükleme yok, hesap yok. JSON yedekleyin veya sade PNG poster indirin.",
+    "tracksTitle": "Alışkanlık serileri (1–3)",
+    "tracksHint": "En fazla 3 seri. Silme işlemini hemen geri alabilirsiniz.",
+    "addTrack": "Seri ekle",
+    "defaultTrack": "Günlük",
+    "newTrackName": "Seri {n}",
+    "deleteTrack": "Sil",
+    "trackDeleted": "Seri silindi",
+    "maxTracks": "En fazla 3 seri.",
+    "cannotDeleteLast": "En az 1 seri kalmalı.",
+    "posterTitle": "Yıllık posteri dışa aktar",
+    "layoutLabel": "Düzen",
+    "layoutPortrait": "Dikey",
+    "layoutLandscape": "Yatay",
+    "posterShowStats": "İstatistikleri ekle",
+    "posterPrivacyNote": "Özel notlar poster görseline asla yazdırılmaz.",
+    "downloadPng": "PNG indir",
+    "sharePoster": "Görseli paylaş",
+    "backupTitle": "Yedekle ve geri yükle",
+    "backupHint": "Her şey bu tarayıcıda kalır. Düzenli olarak JSON yedeği alın.",
+    "exportJson": "JSON yedek indir",
+    "importJson": "JSON içe aktar",
+    "importMerge": "Birleştir",
+    "importReplace": "Tümünü değiştir",
+    "cancel": "İptal",
+    "clearAll": "Tüm yerel verileri sil",
+    "clearAllConfirm": "Silmek için tekrar dokun",
+    "notePlaceholder": "Kısa not (isteğe bağlı)…",
+    "noteLabel": "Kısa not",
+    "prevYear": "Önceki yıl",
+    "nextYear": "Sonraki yıl",
+    "clearDay": "Günü temizle",
+    "levelLabel": "Seviye {n}",
+    "streakFmt": "Seri {n}g",
+    "longestFmt": "En iyi {n}g",
+    "loggedFmt": "{logged} / {total}",
+    "notesCountFmt": "{n} not",
+    "clearedToast": "{date} temizlendi",
+    "sharedToast": "Paylaşıldı",
+    "copiedToast": "Bağlantı kopyalandı",
+    "copyFailed": "Kopyalanamadı",
+    "exportedJson": "JSON yedeği indirildi",
+    "exportedPng": "PNG poster indirildi",
+    "importInvalid": "Geçersiz yedek dosyası.",
+    "importPreviewFmt": "Bulundu: {tracks} seri, {entries} nokta, {notes} not.",
+    "importDone": "Geri yüklendi",
+    "erasedToast": "Tüm yerel veriler silindi",
+    "futureHint": "Gelecek",
+    "backupSummaryFmt": "{tracks} seri · {entries} nokta · {notes} not",
+    "shareTitle": "Nokta Yılı 365",
+    "shareText": "Nokta Yılı — sakin ve çevrimdışı 365 günlük nokta günlüğü.",
+    "posterSubtitle": "365 nokta duvarı",
+    "posterColophon": "Nokta Yılı · Yerel · by TaiOne"
+  },
+  "ar": {
+    "name": "العربية",
+    "appName": "سنة النقاط",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "errorGeneric": "حدث خطأ غير متوقع. بياناتك لا تزال محفوظة في المتصفح.",
+    "reload": "إعادة تحميل",
+    "tracksBtn": "المسارات",
+    "less": "أقل",
+    "more": "أكثر",
+    "today": "اليوم",
+    "jumpToday": "اليوم",
+    "posterBtn": "ملصق",
+    "shareBtn": "مشاركة",
+    "backupBtn": "نسخة",
+    "undo": "تراجع",
+    "paletteLabel": "الألوان",
+    "paletteSumi": "حبر (رمادي)",
+    "paletteEarth": "تراب (طين)",
+    "paletteMoss": "طحلب (غابة)",
+    "guideIntro": "اختر مستوى (1–5) في 3 ثوانٍ وأضف ملاحظة قصيرة اختيارية. انقر على نفس المستوى لمسحه.",
+    "guideTracks": "انقر على أي يوم في شبكة 365 نقطة للمراجعة أو التدوين. أنشئ 1 إلى 3 مسارات للعادات.",
+    "guidePrivacy": "حفظ محلي 100% دون رفع أو حسابات. صدّر نسخة JSON أو ملصق PNG أنيقًا.",
+    "tracksTitle": "مسارات العادات (1–3)",
+    "tracksHint": "حتى 3 مسارات. يمكنك التراجع عن الحذف فورًا.",
+    "addTrack": "إضافة مسار",
+    "defaultTrack": "يومي",
+    "newTrackName": "مسار {n}",
+    "deleteTrack": "حذف",
+    "trackDeleted": "تم حذف المسار",
+    "maxTracks": "الحد الأقصى 3 مسارات.",
+    "cannotDeleteLast": "احتفظ بمسار واحد على الأقل.",
+    "posterTitle": "تصدير الملصق السنوي",
+    "layoutLabel": "التصميم",
+    "layoutPortrait": "عمودي",
+    "layoutLandscape": "أفقي",
+    "posterShowStats": "إظهار الإحصاءات",
+    "posterPrivacyNote": "لا تُطبع الملاحظات الخاصة على صورة الملصق أبدًا.",
+    "downloadPng": "تنزيل PNG",
+    "sharePoster": "مشاركة الصورة",
+    "backupTitle": "النسخ الاحتياطي والاستعادة",
+    "backupHint": "كل البيانات تبقى محليًا في هذا المتصفح. صدّر ملف JSON بانتظام.",
+    "exportJson": "تصدير نسخة JSON",
+    "importJson": "استيراد JSON",
+    "importMerge": "دمج",
+    "importReplace": "استبدال الكل",
+    "cancel": "إلغاء",
+    "clearAll": "مسح جميع البيانات المحلية",
+    "clearAllConfirm": "اضغط مجددًا لتأكيد المسح",
+    "notePlaceholder": "ملاحظة قصيرة (اختياري)…",
+    "noteLabel": "ملاحظة قصيرة",
+    "prevYear": "السنة السابقة",
+    "nextYear": "السنة التالية",
+    "clearDay": "مسح اليوم",
+    "levelLabel": "المستوى {n}",
+    "streakFmt": "تتابع {n}ي",
+    "longestFmt": "الأفضل {n}ي",
+    "loggedFmt": "{logged} / {total}",
+    "notesCountFmt": "{n} ملاحظات",
+    "clearedToast": "تم مسح {date}",
+    "sharedToast": "تمت المشاركة",
+    "copiedToast": "تم نسخ الرابط",
+    "copyFailed": "تعذّر النسخ",
+    "exportedJson": "تم تنزيل نسخة JSON",
+    "exportedPng": "تم تنزيل ملصق PNG",
+    "importInvalid": "ملف النسخ الاحتياطي غير صالح.",
+    "importPreviewFmt": "تم العثور على: {tracks} مسارات، {entries} نقطة، {notes} ملاحظات.",
+    "importDone": "تمت الاستعادة",
+    "erasedToast": "تم مسح جميع البيانات",
+    "futureHint": "قادم",
+    "backupSummaryFmt": "{tracks} مسارات · {entries} نقطة · {notes} ملاحظات",
+    "shareTitle": "سنة النقاط 365",
+    "shareText": "سنة النقاط — يوميات هادئة دون اتصال من 365 نقطة.",
+    "posterSubtitle": "جدار 365 نقطة",
+    "posterColophon": "سنة النقاط · محلي · by TaiOne"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appName": "डॉट ईयर",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "errorGeneric": "कुछ गड़बड़ हुई। आपका डेटा ब्राउज़र में सुरक्षित है।",
+    "reload": "पुनः लोड",
+    "tracksBtn": "ट्रैक",
+    "less": "कम",
+    "more": "अधिक",
+    "today": "आज",
+    "jumpToday": "आज",
+    "posterBtn": "पोस्टर",
+    "shareBtn": "साझा करें",
+    "backupBtn": "बैकअप",
+    "undo": "पूर्ववत",
+    "paletteLabel": "रंग",
+    "paletteSumi": "सुमी (ग्रे)",
+    "paletteEarth": "मिट्टी (अर्थ)",
+    "paletteMoss": "काई (जंगल)",
+    "guideIntro": "3 सेकंड में 1–5 स्तर चुनें और चाहें तो एक पंक्ति की टिप्पणी जोड़ें। वही स्तर फिर से दबाने पर हट जाता है।",
+    "guideTracks": "365 दिन के किसी भी बिंदु पर टैप करें। 1–3 आदत ट्रैक समानांतर रखें।",
+    "guidePrivacy": "100% लोकल स्टोरेज, शून्य अपलोड, कोई खाता नहीं। JSON बैकअप व PNG पोस्टर डाउनलोड करें।",
+    "tracksTitle": "आदत ट्रैक (1–3)",
+    "tracksHint": "अधिकतम 3 ट्रैक। हटाने के तुरंत बाद पूर्ववत कर सकते हैं।",
+    "addTrack": "ट्रैक जोड़ें",
+    "defaultTrack": "दैनिक",
+    "newTrackName": "ट्रैक {n}",
+    "deleteTrack": "हटाएँ",
+    "trackDeleted": "ट्रैक हटाया गया",
+    "maxTracks": "अधिकतम 3 ट्रैक।",
+    "cannotDeleteLast": "कम से कम 1 ट्रैक रखें।",
+    "posterTitle": "वार्षिक पोस्टर निर्यात",
+    "layoutLabel": "लेआउट",
+    "layoutPortrait": "पोर्ट्रेट",
+    "layoutLandscape": "लैंडस्केप",
+    "posterShowStats": "आँकड़े दिखाएँ",
+    "posterPrivacyNote": "निजी नोट्स कभी पोस्टर छवि पर नहीं दिखते।",
+    "downloadPng": "PNG डाउनलोड",
+    "sharePoster": "छवि साझा करें",
+    "backupTitle": "बैकअप और रीस्टोर",
+    "backupHint": "सारा डेटा इसी ब्राउज़र में रहता है। नियमित रूप से JSON बैकअप लें।",
+    "exportJson": "JSON बैकअप निर्यात",
+    "importJson": "JSON आयात करें",
+    "importMerge": "मिलाएँ",
+    "importReplace": "सब बदलें",
+    "cancel": "रद्द करें",
+    "clearAll": "सारा लोकल डेटा हटाएँ",
+    "clearAllConfirm": "मिटाने के लिए फिर दबाएँ",
+    "notePlaceholder": "संक्षिप्त नोट (वैकल्पिक)…",
+    "noteLabel": "नोट",
+    "prevYear": "पिछला वर्ष",
+    "nextYear": "अगला वर्ष",
+    "clearDay": "दिन साफ़ करें",
+    "levelLabel": "स्तर {n}",
+    "streakFmt": "लगातार {n} दिन",
+    "longestFmt": "सर्वश्रेष्ठ {n} दिन",
+    "loggedFmt": "{logged} / {total}",
+    "notesCountFmt": "{n} नोट",
+    "clearedToast": "{date} साफ़ किया",
+    "sharedToast": "साझा किया गया",
+    "copiedToast": "लिंक कॉपी हुआ",
+    "copyFailed": "कॉपी नहीं हुआ",
+    "exportedJson": "JSON बैकअप सहेजा गया",
+    "exportedPng": "PNG पोस्टर सहेजा गया",
+    "importInvalid": "अमान्य बैकअप फ़ाइल।",
+    "importPreviewFmt": "मिला: {tracks} ट्रैक, {entries} बिंदु, {notes} नोट।",
+    "importDone": "बैकअप रीस्टोर हुआ",
+    "erasedToast": "लोकल डेटा हटाया गया",
+    "futureHint": "आगामी",
+    "backupSummaryFmt": "{tracks} ट्रैक · {entries} बिंदु · {notes} नोट",
+    "shareTitle": "डॉट ईयर 365",
+    "shareText": "डॉट ईयर — शांत और ऑफ़लाइन 365 दिन की डॉट डायरी।",
+    "posterSubtitle": "365 डॉट वॉल",
+    "posterColophon": "डॉट ईयर · लोकल · by TaiOne"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "appName": "ডট ইয়ার",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "errorGeneric": "সমস্যা হয়েছে। আপনার তথ্য এই ব্রাউজারেই আছে।",
+    "reload": "রিলোড",
+    "tracksBtn": "ট্র্যাক",
+    "less": "কম",
+    "more": "বেশি",
+    "today": "আজ",
+    "jumpToday": "আজ",
+    "posterBtn": "পোস্টার",
+    "shareBtn": "শেয়ার",
+    "backupBtn": "ব্যাকআপ",
+    "undo": "পূর্বাবস্থা",
+    "paletteLabel": "রঙ",
+    "paletteSumi": "সুমি (ধূসর)",
+    "paletteEarth": "মাটি (টেরা)",
+    "paletteMoss": "মস (বন)",
+    "guideIntro": "৩ সেকেন্ডে ১–৫ মাত্রা বেছে নিন ও চাইলে এক লাইনের নোট লিখুন। একই মাত্রায় আবার চাপলে মুছে যাবে।",
+    "guideTracks": "৩৬৫ দিনের যেকোনো বিন্দুতে ট্যাপ করুন। ১–৩টি অভ্যাস ট্র্যাক একসাথে রাখুন।",
+    "guidePrivacy": "১০০% লোকাল স্টোরেজ, কোনো আপলোড বা অ্যাকাউন্ট নেই। JSON ব্যাকআপ ও PNG পোস্টার নিন।",
+    "tracksTitle": "অভ্যাস ট্র্যাক (১–৩)",
+    "tracksHint": "সর্বোচ্চ ৩টি ট্র্যাক। মুছলে সাথে সাথে ফেরানো যাবে।",
+    "addTrack": "ট্র্যাক যোগ করুন",
+    "defaultTrack": "দৈনিক",
+    "newTrackName": "ট্র্যাক {n}",
+    "deleteTrack": "মুছুন",
+    "trackDeleted": "ট্র্যাক মুছে ফেলা হয়েছে",
+    "maxTracks": "সর্বোচ্চ ৩টি ট্র্যাক।",
+    "cannotDeleteLast": "কমপক্ষে ১টি ট্র্যাক রাখুন।",
+    "posterTitle": "বার্ষিক পোস্টার রপ্তানি",
+    "layoutLabel": "লেআউট",
+    "layoutPortrait": "লম্বালম্বি",
+    "layoutLandscape": "আড়াআড়ি",
+    "posterShowStats": "পরিসংখ্যান দেখান",
+    "posterPrivacyNote": "ব্যক্তিগত নোট কখনো পোস্টারে ছাপা হয় না।",
+    "downloadPng": "PNG ডাউনলোড",
+    "sharePoster": "ছবি শেয়ার",
+    "backupTitle": "ব্যাকআপ ও পুনরুদ্ধার",
+    "backupHint": "সব তথ্য এই ব্রাউজারেই থাকে। নিয়মিত JSON ব্যাকআপ নিন।",
+    "exportJson": "JSON ব্যাকআপ নিন",
+    "importJson": "JSON আমদানি",
+    "importMerge": "মিলিয়ে নিন",
+    "importReplace": "সব বদলান",
+    "cancel": "বাতিল",
+    "clearAll": "সব লোকাল ডেটা মুছুন",
+    "clearAllConfirm": "মুছতে আবার চাপুন",
+    "notePlaceholder": "এক লাইনের নোট (ঐচ্ছিক)…",
+    "noteLabel": "নোট",
+    "prevYear": "আগের বছর",
+    "nextYear": "পরের বছর",
+    "clearDay": "দিন মুছুন",
+    "levelLabel": "মাত্রা {n}",
+    "streakFmt": "টানা {n} দিন",
+    "longestFmt": "সেরা {n} দিন",
+    "loggedFmt": "{logged} / {total}",
+    "notesCountFmt": "{n} নোট",
+    "clearedToast": "{date} মোছা হয়েছে",
+    "sharedToast": "শেয়ার হয়েছে",
+    "copiedToast": "লিংক কপি হয়েছে",
+    "copyFailed": "কপি করা যায়নি",
+    "exportedJson": "JSON ব্যাকআপ সংরক্ষিত",
+    "exportedPng": "PNG পোস্টার সংরক্ষিত",
+    "importInvalid": "অবৈধ ব্যাকআপ ফাইল।",
+    "importPreviewFmt": "পাওয়া গেছে: {tracks} ট্র্যাক, {entries} বিন্দু, {notes} নোট।",
+    "importDone": "পুনরুদ্ধার সম্পন্ন",
+    "erasedToast": "সব লোকাল ডেটা মোছা হয়েছে",
+    "futureHint": "আসন্ন",
+    "backupSummaryFmt": "{tracks} ট্র্যাক · {entries} বিন্দু · {notes} নোট",
+    "shareTitle": "ডট ইয়ার ৩৬৫",
+    "shareText": "ডট ইয়ার — শান্ত ও অফলাইন ৩৬৫ দিনের ডট ডায়েরি।",
+    "posterSubtitle": "৩৬৫ ডট ওয়াল",
+    "posterColophon": "ডট ইয়ার · লোকাল · by TaiOne"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "appName": "Tahun Titik",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "errorGeneric": "Terjadi kesalahan. Catatan Anda tetap tersimpan di browser ini.",
+    "reload": "Muat ulang",
+    "tracksBtn": "Jalur",
+    "less": "Kurang",
+    "more": "Lebih",
+    "today": "Hari ini",
+    "jumpToday": "Hari ini",
+    "posterBtn": "Poster",
+    "shareBtn": "Bagikan",
+    "backupBtn": "Cadangan",
+    "undo": "Urungkan",
+    "paletteLabel": "Palet",
+    "paletteSumi": "Sumi (Abu)",
+    "paletteEarth": "Tanah (Liat)",
+    "paletteMoss": "Lumut (Hutan)",
+    "guideIntro": "Ketuk satu level (1–5) dalam 3 detik dan tulis catatan singkat bila perlu. Ketuk lagi level aktif untuk menghapus.",
+    "guideTracks": "Ketuk hari mana pun pada dinding 365 titik. Simpan 1–3 kebiasaan paralel di Jalur.",
+    "guidePrivacy": "100% lokal tanpa unggahan dan tanpa akun. Ekspor cadangan JSON atau poster PNG rapi.",
+    "tracksTitle": "Jalur kebiasaan (1–3)",
+    "tracksHint": "Maksimal 3 jalur. Penghapusan dapat langsung diurungkan.",
+    "addTrack": "Tambah jalur",
+    "defaultTrack": "Harian",
+    "newTrackName": "Jalur {n}",
+    "deleteTrack": "Hapus",
+    "trackDeleted": "Jalur dihapus",
+    "maxTracks": "Maksimal 3 jalur.",
+    "cannotDeleteLast": "Sisakan minimal 1 jalur.",
+    "posterTitle": "Ekspor poster tahunan",
+    "layoutLabel": "Tata letak",
+    "layoutPortrait": "Potret",
+    "layoutLandscape": "Lanskap",
+    "posterShowStats": "Sertakan statistik",
+    "posterPrivacyNote": "Catatan pribadi tidak pernah dicetak di poster.",
+    "downloadPng": "Unduh PNG",
+    "sharePoster": "Bagikan gambar",
+    "backupTitle": "Cadangkan & pulihkan",
+    "backupHint": "Semua data 100% di browser ini. Ekspor JSON secara berkala.",
+    "exportJson": "Ekspor cadangan JSON",
+    "importJson": "Impor JSON",
+    "importMerge": "Gabung",
+    "importReplace": "Ganti semua",
+    "cancel": "Batal",
+    "clearAll": "Hapus semua data lokal",
+    "clearAllConfirm": "Ketuk lagi untuk menghapus",
+    "notePlaceholder": "Catatan singkat (opsional)…",
+    "noteLabel": "Catatan",
+    "prevYear": "Tahun sebelumnya",
+    "nextYear": "Tahun berikutnya",
+    "clearDay": "Hapus hari",
+    "levelLabel": "Level {n}",
+    "streakFmt": "Beruntun {n}h",
+    "longestFmt": "Terbaik {n}h",
+    "loggedFmt": "{logged} / {total}",
+    "notesCountFmt": "{n} catatan",
+    "clearedToast": "{date} dihapus",
+    "sharedToast": "Dibagikan",
+    "copiedToast": "Tautan disalin",
+    "copyFailed": "Gagal menyalin",
+    "exportedJson": "Cadangan JSON diunduh",
+    "exportedPng": "Poster PNG diunduh",
+    "importInvalid": "File cadangan tidak valid.",
+    "importPreviewFmt": "Ditemukan: {tracks} jalur, {entries} titik, {notes} catatan.",
+    "importDone": "Cadangan dipulihkan",
+    "erasedToast": "Data lokal dihapus",
+    "futureHint": "Mendatang",
+    "backupSummaryFmt": "{tracks} jalur · {entries} titik · {notes} catatan",
+    "shareTitle": "Tahun Titik 365",
+    "shareText": "Tahun Titik — jurnal 365 hari luring yang tenang.",
+    "posterSubtitle": "Dinding 365 titik",
+    "posterColophon": "Tahun Titik · Lokal · by TaiOne"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "appName": "Năm Chấm",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "errorGeneric": "Đã xảy ra lỗi. Dữ liệu vẫn an toàn trong trình duyệt này.",
+    "reload": "Tải lại",
+    "tracksBtn": "Mục tiêu",
+    "less": "Nhạt",
+    "more": "Đậm",
+    "today": "Hôm nay",
+    "jumpToday": "Hôm nay",
+    "posterBtn": "Áp phích",
+    "shareBtn": "Chia sẻ",
+    "backupBtn": "Sao lưu",
+    "undo": "Hoàn tác",
+    "paletteLabel": "Bảng màu",
+    "paletteSumi": "Mực (Xám)",
+    "paletteEarth": "Đất (Nâu)",
+    "paletteMoss": "Rêu (Rừng)",
+    "guideIntro": "Chạm mức 1–5 trong 3 giây và thêm ghi chú ngắn nếu muốn. Chạm lại mức đang chọn để xóa.",
+    "guideTracks": "Chạm bất kỳ ngày nào trên bảng 365 chấm để xem hoặc ghi bù. Theo dõi 1–3 thói quen song song.",
+    "guidePrivacy": "100% lưu cục bộ, không tải lên, không cần tài khoản. Xuất JSON hoặc áp phích PNG tinh giản.",
+    "tracksTitle": "Chuỗi thói quen (1–3)",
+    "tracksHint": "Tối đa 3 mục tiêu. Có thể hoàn tác ngay sau khi xóa.",
+    "addTrack": "Thêm mục tiêu",
+    "defaultTrack": "Hằng ngày",
+    "newTrackName": "Mục tiêu {n}",
+    "deleteTrack": "Xóa",
+    "trackDeleted": "Đã xóa mục tiêu",
+    "maxTracks": "Tối đa 3 mục tiêu.",
+    "cannotDeleteLast": "Cần giữ ít nhất 1 mục tiêu.",
+    "posterTitle": "Xuất áp phích năm",
+    "layoutLabel": "Bố cục",
+    "layoutPortrait": "Dọc",
+    "layoutLandscape": "Ngang",
+    "posterShowStats": "Hiển thị thống kê",
+    "posterPrivacyNote": "Ghi chú riêng không bao giờ in lên áp phích.",
+    "downloadPng": "Tải PNG",
+    "sharePoster": "Chia sẻ ảnh",
+    "backupTitle": "Sao lưu & khôi phục",
+    "backupHint": "Mọi dữ liệu chỉ lưu tại trình duyệt này. Hãy xuất JSON định kỳ.",
+    "exportJson": "Xuất sao lưu JSON",
+    "importJson": "Nhập JSON",
+    "importMerge": "Gộp",
+    "importReplace": "Thay thế tất cả",
+    "cancel": "Hủy",
+    "clearAll": "Xóa toàn bộ dữ liệu cục bộ",
+    "clearAllConfirm": "Chạm lần nữa để xóa",
+    "notePlaceholder": "Ghi chú ngắn (tùy chọn)…",
+    "noteLabel": "Ghi chú",
+    "prevYear": "Năm trước",
+    "nextYear": "Năm sau",
+    "clearDay": "Xóa ngày",
+    "levelLabel": "Mức {n}",
+    "streakFmt": "Liên tiếp {n}n",
+    "longestFmt": "Cao nhất {n}n",
+    "loggedFmt": "{logged} / {total}",
+    "notesCountFmt": "{n} ghi chú",
+    "clearedToast": "Đã xóa {date}",
+    "sharedToast": "Đã chia sẻ",
+    "copiedToast": "Đã chép liên kết",
+    "copyFailed": "Không thể chép",
+    "exportedJson": "Đã tải sao lưu JSON",
+    "exportedPng": "Đã tải áp phích PNG",
+    "importInvalid": "Tệp sao lưu không hợp lệ.",
+    "importPreviewFmt": "Tìm thấy: {tracks} mục tiêu, {entries} chấm, {notes} ghi chú.",
+    "importDone": "Đã khôi phục",
+    "erasedToast": "Đã xóa toàn bộ dữ liệu",
+    "futureHint": "Sắp tới",
+    "backupSummaryFmt": "{tracks} mục tiêu · {entries} chấm · {notes} ghi chú",
+    "shareTitle": "Năm Chấm 365",
+    "shareText": "Năm Chấm — nhật ký 365 chấm yên tĩnh, ngoại tuyến.",
+    "posterSubtitle": "Bảng 365 chấm",
+    "posterColophon": "Năm Chấm · Cục bộ · by TaiOne"
+  },
+  "th": {
+    "name": "ไทย",
+    "appName": "ปีแห่งจุด",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "errorGeneric": "เกิดข้อผิดพลาด ข้อมูลของคุณยังอยู่ในเบราว์เซอร์นี้",
+    "reload": "โหลดใหม่",
+    "tracksBtn": "แทร็ก",
+    "less": "อ่อน",
+    "more": "เข้ม",
+    "today": "วันนี้",
+    "jumpToday": "วันนี้",
+    "posterBtn": "โปสเตอร์",
+    "shareBtn": "แชร์",
+    "backupBtn": "สำรอง",
+    "undo": "เลิกทำ",
+    "paletteLabel": "โทนสี",
+    "paletteSumi": "หมึก (เทา)",
+    "paletteEarth": "ดิน (เอิร์ธ)",
+    "paletteMoss": "มอส (ป่า)",
+    "guideIntro": "แตะระดับ 1–5 ใน 3 วินาที และเพิ่มบันทึกสั้น ๆ ได้ตามต้องการ แตะซ้ำระดับเดิมเพื่อล้าง",
+    "guideTracks": "แตะวันใดก็ได้บนผนัง 365 จุดเพื่อดูหรือบันทึกย้อนหลัง สร้างได้ 1–3 แทร็กนิสัย",
+    "guidePrivacy": "เก็บในเครื่อง 100% ไม่อัปโหลด ไม่ต้องมีบัญชี ส่งออก JSON หรือโปสเตอร์ PNG ได้",
+    "tracksTitle": "แทร็กนิสัย (1–3)",
+    "tracksHint": "ได้สูงสุด 3 แทร็ก หากลบสามารถเลิกทำได้ทันที",
+    "addTrack": "เพิ่มแทร็ก",
+    "defaultTrack": "ประจำวัน",
+    "newTrackName": "แทร็ก {n}",
+    "deleteTrack": "ลบ",
+    "trackDeleted": "ลบแทร็กแล้ว",
+    "maxTracks": "สูงสุด 3 แทร็ก",
+    "cannotDeleteLast": "ต้องมีอย่างน้อย 1 แทร็ก",
+    "posterTitle": "ส่งออกโปสเตอร์ประจำปี",
+    "layoutLabel": "เลย์เอาต์",
+    "layoutPortrait": "แนวตั้ง",
+    "layoutLandscape": "แนวนอน",
+    "posterShowStats": "แสดงสถิติ",
+    "posterPrivacyNote": "บันทึกส่วนตัวจะไม่แสดงบนภาพโปสเตอร์",
+    "downloadPng": "ดาวน์โหลด PNG",
+    "sharePoster": "แชร์รูปภาพ",
+    "backupTitle": "สำรองและกู้คืน",
+    "backupHint": "ข้อมูลทั้งหมดอยู่ในเบราว์เซอร์นี้ ควรส่งออกไฟล์ JSON เป็นระยะ",
+    "exportJson": "ส่งออก JSON",
+    "importJson": "นำเข้า JSON",
+    "importMerge": "ผสาน",
+    "importReplace": "แทนที่ทั้งหมด",
+    "cancel": "ยกเลิก",
+    "clearAll": "ล้างข้อมูลในเครื่องทั้งหมด",
+    "clearAllConfirm": "แตะอีกครั้งเพื่อยืนยัน",
+    "notePlaceholder": "บันทึกสั้น ๆ (ไม่บังคับ)…",
+    "noteLabel": "บันทึก",
+    "prevYear": "ปีก่อนหน้า",
+    "nextYear": "ปีถัดไป",
+    "clearDay": "ล้างวันนี้",
+    "levelLabel": "ระดับ {n}",
+    "streakFmt": "ต่อเนื่อง {n} วัน",
+    "longestFmt": "ดีที่สุด {n} วัน",
+    "loggedFmt": "{logged} / {total}",
+    "notesCountFmt": "{n} บันทึก",
+    "clearedToast": "ล้าง {date} แล้ว",
+    "sharedToast": "แชร์แล้ว",
+    "copiedToast": "คัดลอกลิงก์แล้ว",
+    "copyFailed": "คัดลอกไม่สำเร็จ",
+    "exportedJson": "ดาวน์โหลดไฟล์สำรอง JSON แล้ว",
+    "exportedPng": "ดาวน์โหลดโปสเตอร์ PNG แล้ว",
+    "importInvalid": "ไฟล์สำรองไม่ถูกต้อง",
+    "importPreviewFmt": "พบ: {tracks} แทร็ก, {entries} จุด, {notes} บันทึก",
+    "importDone": "กู้คืนสำเร็จ",
+    "erasedToast": "ล้างข้อมูลในเครื่องแล้ว",
+    "futureHint": "อนาคต",
+    "backupSummaryFmt": "{tracks} แทร็ก · {entries} จุด · {notes} บันทึก",
+    "shareTitle": "ปีแห่งจุด 365",
+    "shareText": "ปีแห่งจุด — บันทึก 365 จุดออฟไลน์ที่สงบเรียบง่าย",
+    "posterSubtitle": "ผนัง 365 จุด",
+    "posterColophon": "ปีแห่งจุด · ในเครื่อง · by TaiOne"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+(() => {
+  const el = id => document.getElementById(id);
+  const STORAGE_LANG = 'dot-year.language';
+  const STORAGE_DATA = 'dot-year.data';
+  const STORAGE_PREFS = 'dot-year.prefs';
+  const SCHEMA_VERSION = 1;
+  const MAX_TRACKS = 3;
+  const MAX_NOTE_LEN = 120;
+  const VALID_PALETTES = new Set(['sumi', 'earth', 'moss']);
+
+  const PALETTES = {
+    sumi: { bg: '#f4f1ea', card: '#fbf9f4', ink: '#2c2924', muted: '#665f54', rule: '#dfd9cc', dots: ['#ece7dc', '#d0cabd', '#aba496', '#7c7568', '#504b43', '#292622'] },
+    earth: { bg: '#f4f1ea', card: '#fbf9f4', ink: '#2c2924', muted: '#6a5b4a', rule: '#e1d7c8', dots: ['#eee8dc', '#dfd0b8', '#c6aa87', '#a67d54', '#7f5737', '#4f3522'] },
+    moss: { bg: '#f3f2eb', card: '#fafaf5', ink: '#283026', muted: '#5a6656', rule: '#dbe0d4', dots: ['#eaede5', '#cbd5c2', '#a2b497', '#718a66', '#4c6244', '#2d3e2a'] }
+  };
+
+  // Safe storage helpers: only direct getItem/setItem/removeItem calls for archive isolation.
+  function readStorage(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function writeStorage(key, value) {
+    try { localStorage.setItem(key, value); return true; } catch { return false; }
+  }
+  function removeStorage(key) {
+    try { localStorage.removeItem(key); return true; } catch { return false; }
+  }
+
+  // Global error escape hatch
+  function showErrorBar() {
+    const bar = el('errorBar');
+    if (bar) bar.hidden = false;
+  }
+  window.addEventListener('error', showErrorBar);
+  window.addEventListener('unhandledrejection', showErrorBar);
+  const reloadBtn = el('errorReload');
+  if (reloadBtn) reloadBtn.addEventListener('click', () => {
+    const bar = el('errorBar');
+    if (bar) bar.hidden = true;
+    history.go(0);
+  });
+
+  // Formatting & date helpers (local calendar time)
+  const pad2 = n => String(n).padStart(2, '0');
+  const formatDate = (y, m, d) => `${y}-${pad2(m)}-${pad2(d)}`;
+  const isLeapYear = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  const daysInMonth = (y, m) => new Date(y, m, 0).getDate();
+  const daysInYear = y => (isLeapYear(y) ? 366 : 365);
+
+  function todayLocal() {
+    const now = new Date();
+    return formatDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  }
+
+  function validDateKey(str) {
+    if (typeof str !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return false;
+    const [y, m, d] = str.split('-').map(Number);
+    return y >= 1970 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= daysInMonth(y, m);
+  }
+
+  function addDays(dateStr, delta) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d + delta);
+    return formatDate(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+  }
+
+  function fmt(template, vars) {
+    return String(template || '').replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
+  }
+
+  // Localization
+  const language = el('language');
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  if (!choice) choice = matchLanguage(readStorage(STORAGE_LANG));
+  el('version').textContent = RELEASE;
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+  const currentLang = () => choice || detectLanguage(navigator.languages, navigator.language);
+  const tr = key => messages[currentLang()][key] ?? messages.en[key] ?? key;
+
+  // State creation & validation
+  function cloneData(src) {
+    const raw = JSON.stringify(src);
+    try { return JSON.parse(raw); } catch { return defaultData(); }
+  }
+
+  function defaultData() {
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      activeTrackId: 't1',
+      tracks: [{ id: 't1', name: '', isDefault: true }],
+      entries: { t1: {} }
+    };
+  }
+
+  function sanitizeData(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const tracksIn = Array.isArray(raw.tracks) ? raw.tracks : [];
+    const seen = new Set();
+    const tracks = [];
+    for (const item of tracksIn) {
+      if (tracks.length >= MAX_TRACKS) break;
+      if (!item || typeof item !== 'object') continue;
+      const id = typeof item.id === 'string' && /^[a-zA-Z0-9_-]{1,24}$/.test(item.id) ? item.id : null;
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      const name = typeof item.name === 'string' ? item.name.trim().slice(0, 24) : '';
+      tracks.push({ id, name, isDefault: Boolean(item.isDefault) });
+    }
+    if (!tracks.length) return null;
+
+    const entries = {};
+    const rawEntries = raw.entries && typeof raw.entries === 'object' && !Array.isArray(raw.entries) ? raw.entries : {};
+    for (const track of tracks) {
+      const srcMap = rawEntries[track.id];
+      const cleanMap = {};
+      if (srcMap && typeof srcMap === 'object' && !Array.isArray(srcMap)) {
+        for (const [dateKey, val] of Object.entries(srcMap)) {
+          if (!validDateKey(dateKey) || !val || typeof val !== 'object') continue;
+          const levelNum = Number(val.level);
+          const level = Number.isInteger(levelNum) && levelNum >= 1 && levelNum <= 5 ? levelNum : 0;
+          const note = typeof val.note === 'string' ? val.note.slice(0, MAX_NOTE_LEN) : '';
+          if (level > 0 || note.trim().length > 0) {
+            cleanMap[dateKey] = { level, note };
+          }
+        }
+      }
+      entries[track.id] = cleanMap;
+    }
+
+    const activeTrackId = tracks.some(t => t.id === raw.activeTrackId) ? raw.activeTrackId : tracks[0].id;
+    return { schemaVersion: SCHEMA_VERSION, activeTrackId, tracks, entries };
+  }
+
+  function loadData() {
+    const raw = readStorage(STORAGE_DATA);
+    if (!raw) return defaultData();
+    try {
+      return sanitizeData(JSON.parse(raw)) || defaultData();
+    } catch {
+      return defaultData();
+    }
+  }
+
+  function loadPrefs() {
+    const fallback = { schemaVersion: 1, palette: 'sumi', posterLayout: 'portrait', posterShowStats: true };
+    const raw = readStorage(STORAGE_PREFS);
+    if (!raw) return fallback;
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return fallback;
+      return {
+        schemaVersion: 1,
+        palette: VALID_PALETTES.has(parsed.palette) ? parsed.palette : 'sumi',
+        posterLayout: parsed.posterLayout === 'landscape' ? 'landscape' : 'portrait',
+        posterShowStats: parsed.posterShowStats !== false
+      };
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveData() {
+    writeStorage(STORAGE_DATA, JSON.stringify(data));
+  }
+
+  function savePrefs() {
+    writeStorage(STORAGE_PREFS, JSON.stringify(prefs));
+  }
+
+  function countStatsForData(target) {
+    let entries = 0;
+    let notes = 0;
+    for (const track of target.tracks) {
+      const map = target.entries[track.id] || {};
+      for (const item of Object.values(map)) {
+        if (item.level > 0) entries++;
+        if (item.note && item.note.trim().length > 0) notes++;
+      }
+    }
+    return { tracks: target.tracks.length, entries, notes };
+  }
+
+  // Runtime state
+  let data = loadData();
+  let prefs = loadPrefs();
+  const today = todayLocal();
+  let viewYear = Number(today.slice(0, 4));
+  let selectedDate = today;
+  let pendingImport = null;
+  let clearAllArmed = false;
+  let clearAllTimer = null;
+  let noteDirty = false;
+  let undoSnapshot = null;
+  let toastTimer = null;
+
+  // Exposed for site.js update guard
+  window.dotYearHasUnsavedWork = () => noteDirty;
+
+  function activeTrack() {
+    return data.tracks.find(t => t.id === data.activeTrackId) || data.tracks[0];
+  }
+
+  function trackDisplayName(track, idx) {
+    if (track.name && track.name.trim()) return track.name.trim();
+    return idx === 0 && track.isDefault ? tr('defaultTrack') : fmt(tr('newTrackName'), { n: idx + 1 });
+  }
+
+  function getEntry(trackId, dateKey) {
+    const map = data.entries[trackId];
+    return (map && map[dateKey]) || { level: 0, note: '' };
+  }
+
+  function setEntry(trackId, dateKey, level, note) {
+    if (!data.entries[trackId]) data.entries[trackId] = {};
+    const cleanLevel = Number.isInteger(level) && level >= 1 && level <= 5 ? level : 0;
+    const cleanNote = String(note || '').slice(0, MAX_NOTE_LEN);
+    if (cleanLevel === 0 && !cleanNote.trim()) {
+      delete data.entries[trackId][dateKey];
+    } else {
+      data.entries[trackId][dateKey] = { level: cleanLevel, note: cleanNote };
+    }
+    saveData();
+  }
+
+  // Toast with optional Undo
+  function showToast(text, onUndo) {
+    const toast = el('toast');
+    const txt = el('toastText');
+    const undoBtn = el('toastUndo');
+    clearTimeout(toastTimer);
+    txt.textContent = text;
+    if (onUndo) {
+      undoSnapshot = onUndo;
+      undoBtn.hidden = false;
+    } else {
+      undoSnapshot = null;
+      undoBtn.hidden = true;
+    }
+    toast.hidden = false;
+    toastTimer = setTimeout(() => {
+      toast.hidden = true;
+      undoSnapshot = null;
+      undoBtn.hidden = true;
+    }, onUndo ? 4800 : 1800);
+  }
+
+  el('toastUndo').addEventListener('click', () => {
+    if (typeof undoSnapshot === 'function') {
+      const fn = undoSnapshot;
+      undoSnapshot = null;
+      clearTimeout(toastTimer);
+      el('toast').hidden = true;
+      el('toastUndo').hidden = true;
+      fn();
+    }
+  });
+
+  // Stats computation for active track & viewYear
+  function computeYearStats(trackId, year) {
+    const map = data.entries[trackId] || {};
+    const total = daysInYear(year);
+    let logged = 0;
+    let notes = 0;
+    let longest = 0;
+    let run = 0;
+    const prefix = `${year}-`;
+    for (let m = 1; m <= 12; m++) {
+      const dim = daysInMonth(year, m);
+      for (let d = 1; d <= dim; d++) {
+        const key = `${prefix}${pad2(m)}-${pad2(d)}`;
+        const e = map[key];
+        if (e && e.level > 0) {
+          logged++;
+          run++;
+          if (run > longest) longest = run;
+        } else {
+          run = 0;
+        }
+        if (e && e.note && e.note.trim()) notes++;
+      }
+    }
+    // Current streak ending at today (or yesterday if today is not yet logged)
+    let streak = 0;
+    let cursor = today;
+    if (!(map[cursor]?.level > 0)) {
+      const yest = addDays(today, -1);
+      if (map[yest]?.level > 0) cursor = yest;
+    }
+    while (map[cursor]?.level > 0) {
+      streak++;
+      cursor = addDays(cursor, -1);
+      if (streak > 3660) break;
+    }
+    return { logged, total, notes, longest, streak };
+  }
+
+  function applyPalette(p) {
+    const safe = VALID_PALETTES.has(p) ? p : 'sumi';
+    prefs.palette = safe;
+    document.documentElement.dataset.palette = safe;
+    el('paletteSelect').value = safe;
+    el('posterPalette').value = safe;
+    savePrefs();
+  }
+
+  // Rendering
+  function renderTracks() {
+    const tabs = el('trackTabs');
+    tabs.replaceChildren();
+    data.tracks.forEach((track, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.role = 'tab';
+      btn.className = 'track-tab';
+      btn.setAttribute('aria-selected', String(track.id === data.activeTrackId));
+      btn.textContent = trackDisplayName(track, idx);
+      btn.addEventListener('click', () => {
+        if (data.activeTrackId === track.id) return;
+        data.activeTrackId = track.id;
+        saveData();
+        renderAll();
+      });
+      tabs.append(btn);
+    });
+  }
+
+  function renderDotWall() {
+    const wall = el('dotWall');
+    const frag = document.createDocumentFragment();
+    const track = activeTrack();
+    const map = data.entries[track.id] || {};
+    const ruler = document.createElement('div');
+    ruler.className = 'day-ruler';
+    ruler.setAttribute('aria-hidden', 'true');
+    const corner = document.createElement('span');
+    ruler.append(corner);
+    const ticks = new Set([1, 5, 10, 15, 20, 25, 31]);
+    for (let d = 1; d <= 31; d++) {
+      const sp = document.createElement('span');
+      sp.textContent = ticks.has(d) ? String(d) : '';
+      ruler.append(sp);
+    }
+    frag.append(ruler);
+
+    const localeCode = currentLang();
+    for (let m = 1; m <= 12; m++) {
+      const block = document.createElement('div');
+      block.className = 'month-block';
+      const label = document.createElement('span');
+      label.className = 'month-label';
+      try {
+        label.textContent = new Intl.DateTimeFormat(localeCode, { month: 'short' }).format(new Date(viewYear, m - 1, 1));
+      } catch {
+        label.textContent = String(m);
+      }
+      const grid = document.createElement('div');
+      grid.className = 'month-dots';
+      const dim = daysInMonth(viewYear, m);
+      for (let d = 1; d <= dim; d++) {
+        const key = formatDate(viewYear, m, d);
+        const entry = map[key];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dot-cell';
+        btn.dataset.date = key;
+        btn.dataset.smokeSkip = '';
+        if (entry?.level > 0) btn.dataset.level = String(entry.level);
+        if (entry?.note?.trim()) btn.classList.add('has-note');
+        if (key > today) btn.classList.add('is-future');
+        if (key === today) btn.classList.add('is-today');
+        if (key === selectedDate) btn.classList.add('is-selected');
+        btn.setAttribute('aria-label', entry?.level > 0 ? `${key} · ${fmt(tr('levelLabel'), { n: entry.level })}` : key);
+        btn.addEventListener('click', () => {
+          selectDate(key);
+        });
+        grid.append(btn);
+      }
+      // Subtle alignment spacer slots for months shorter than 31 days (desktop only via CSS)
+      for (let d = dim + 1; d <= 31; d++) {
+        const pad = document.createElement('span');
+        pad.className = 'dot-cell empty-pad';
+        pad.setAttribute('aria-hidden', 'true');
+        grid.append(pad);
+      }
+      block.append(label, grid);
+      frag.append(block);
+    }
+
+    wall.replaceChildren(frag);
+  }
+
+  function updateDotCell(dateKey) {
+    const btn = el('dotWall').querySelector(`[data-date="${dateKey}"]`);
+    if (!btn) return;
+    const entry = getEntry(activeTrack().id, dateKey);
+    if (entry.level > 0) btn.dataset.level = String(entry.level);
+    else delete btn.dataset.level;
+    btn.classList.toggle('has-note', Boolean(entry.note && entry.note.trim()));
+    btn.setAttribute('aria-label', entry.level > 0 ? `${dateKey} · ${fmt(tr('levelLabel'), { n: entry.level })}` : dateKey);
+  }
+
+  function renderStats() {
+    const stats = computeYearStats(activeTrack().id, viewYear);
+    el('yearLabel').textContent = String(viewYear);
+    el('statsSummary').textContent = fmt(tr('loggedFmt'), { logged: stats.logged, total: stats.total });
+    const parts = [fmt(tr('streakFmt'), { n: stats.streak }), fmt(tr('longestFmt'), { n: stats.longest })];
+    if (stats.notes > 0) parts.push(fmt(tr('notesCountFmt'), { n: stats.notes }));
+    el('streakLabel').textContent = parts.join(' · ');
+  }
+
+  function renderDock() {
+    const entry = getEntry(activeTrack().id, selectedDate);
+    el('selectedDate').textContent = selectedDate;
+    const tag = el('selectedTag');
+    if (selectedDate === today) {
+      tag.textContent = tr('today');
+      tag.hidden = false;
+    } else if (selectedDate > today) {
+      tag.textContent = tr('futureHint');
+      tag.hidden = false;
+    } else {
+      tag.hidden = true;
+    }
+    el('jumpToday').hidden = selectedDate === today;
+    el('clearDay').disabled = !(entry.level > 0 || (entry.note && entry.note.trim()));
+    el('hasNoteDot').hidden = !(entry.note && entry.note.trim());
+
+    ['level1', 'level2', 'level3', 'level4', 'level5'].forEach((id, idx) => {
+      const lv = idx + 1;
+      const btn = el(id);
+      btn.setAttribute('aria-pressed', String(entry.level === lv));
+      btn.setAttribute('aria-label', fmt(tr('levelLabel'), { n: lv }));
+    });
+
+    const input = el('noteInput');
+    if (document.activeElement !== input) {
+      input.value = entry.note || '';
+      noteDirty = false;
+    }
+    el('noteCount').textContent = `${input.value.length}/${MAX_NOTE_LEN}`;
+  }
+
+  function renderAll() {
+    renderTracks();
+    renderDotWall();
+    renderStats();
+    renderDock();
+  }
+
+  function selectDate(dateKey) {
+    if (!validDateKey(dateKey)) return;
+    const prev = el('dotWall').querySelector('.dot-cell.is-selected');
+    if (prev) prev.classList.remove('is-selected');
+    selectedDate = dateKey;
+    const y = Number(dateKey.slice(0, 4));
+    if (y !== viewYear) {
+      viewYear = y;
+      renderDotWall();
+      renderStats();
+    } else {
+      const next = el('dotWall').querySelector(`[data-date="${dateKey}"]`);
+      if (next) next.classList.add('is-selected');
+    }
+    if (document.activeElement === el('noteInput')) el('noteInput').blur();
+    renderDock();
+  }
+
+  // Intensity buttons (1–5)
+  ['level1', 'level2', 'level3', 'level4', 'level5'].forEach((id, idx) => {
+    const lv = idx + 1;
+    el(id).addEventListener('click', () => {
+      const track = activeTrack();
+      const prev = getEntry(track.id, selectedDate);
+      const nextLevel = prev.level === lv ? 0 : lv;
+      setEntry(track.id, selectedDate, nextLevel, prev.note);
+      updateDotCell(selectedDate);
+      renderStats();
+      renderDock();
+    });
+  });
+
+  // Note input (auto-save, zero lag)
+  const noteInput = el('noteInput');
+  noteInput.addEventListener('input', () => {
+    noteDirty = true;
+    const track = activeTrack();
+    const prev = getEntry(track.id, selectedDate);
+    const val = noteInput.value.slice(0, MAX_NOTE_LEN);
+    el('noteCount').textContent = `${val.length}/${MAX_NOTE_LEN}`;
+    setEntry(track.id, selectedDate, prev.level, val);
+    updateDotCell(selectedDate);
+    renderStats();
+    el('clearDay').disabled = !(prev.level > 0 || val.trim().length > 0);
+    el('hasNoteDot').hidden = !val.trim();
+  });
+  noteInput.addEventListener('blur', () => { noteDirty = false; });
+  noteInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      noteInput.blur();
+    }
+  });
+
+  // Year navigation
+  el('prevYear').addEventListener('click', () => {
+    if (viewYear <= 1970) return;
+    viewYear--;
+    renderDotWall();
+    renderStats();
+  });
+  el('nextYear').addEventListener('click', () => {
+    if (viewYear >= 2100) return;
+    viewYear++;
+    renderDotWall();
+    renderStats();
+  });
+  el('jumpToday').addEventListener('click', () => selectDate(today));
+
+  // Clear day with Undo
+  el('clearDay').addEventListener('click', () => {
+    const trackId = activeTrack().id;
+    const prev = getEntry(trackId, selectedDate);
+    if (!(prev.level > 0 || (prev.note && prev.note.trim()))) return;
+    const savedKey = selectedDate;
+    const savedEntry = { level: prev.level, note: prev.note };
+    setEntry(trackId, savedKey, 0, '');
+    el('noteInput').value = '';
+    updateDotCell(savedKey);
+    renderStats();
+    renderDock();
+    showToast(fmt(tr('clearedToast'), { date: savedKey }), () => {
+      setEntry(trackId, savedKey, savedEntry.level, savedEntry.note);
+      updateDotCell(savedKey);
+      renderStats();
+      renderDock();
+    });
+  });
+
+  // Tracks dialog (1–3 tracks)
+  function renderTracksDialog() {
+    const list = el('tracksList');
+    list.replaceChildren();
+    data.tracks.forEach((track, idx) => {
+      const row = document.createElement('div');
+      row.className = 'track-row';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.maxLength = 24;
+      input.value = trackDisplayName(track, idx);
+      input.setAttribute('aria-label', fmt(tr('newTrackName'), { n: idx + 1 }));
+      input.addEventListener('input', () => {
+        track.name = input.value.trim().slice(0, 24);
+        track.isDefault = false;
+        saveData();
+        renderTracks();
+      });
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'icon-btn subtle-btn';
+      del.setAttribute('aria-label', tr('deleteTrack'));
+      del.disabled = data.tracks.length <= 1;
+      del.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>';
+      del.addEventListener('click', () => {
+        if (data.tracks.length <= 1) {
+          showToast(tr('cannotDeleteLast'));
+          return;
+        }
+        const backup = cloneData(data);
+        data.tracks = data.tracks.filter(t => t.id !== track.id);
+        delete data.entries[track.id];
+        if (data.activeTrackId === track.id) data.activeTrackId = data.tracks[0].id;
+        saveData();
+        renderTracksDialog();
+        renderAll();
+        showToast(tr('trackDeleted'), () => {
+          data = backup;
+          saveData();
+          if (el('tracksDialog').open) renderTracksDialog();
+          renderAll();
+        });
+      });
+      row.append(input, del);
+      list.append(row);
+    });
+    el('addTrack').disabled = data.tracks.length >= MAX_TRACKS;
+  }
+
+  el('manageTracks').addEventListener('click', () => {
+    renderTracksDialog();
+    el('tracksDialog').showModal();
+  });
+  el('addTrack').addEventListener('click', () => {
+    if (data.tracks.length >= MAX_TRACKS) {
+      showToast(tr('maxTracks'));
+      return;
+    }
+    const id = 't' + Date.now().toString(36).slice(-5) + Math.floor(Math.random() * 36).toString(36);
+    data.tracks.push({ id, name: '', isDefault: false });
+    data.entries[id] = {};
+    data.activeTrackId = id;
+    saveData();
+    renderTracksDialog();
+    renderAll();
+  });
+
+  // Annual Poster PNG Renderer (100% local Canvas 2D — zero private notes ever printed)
+  function renderPoster() {
+    const canvas = el('posterCanvas');
+    const layout = el('posterLayout').value === 'landscape' ? 'landscape' : 'portrait';
+    const palKey = VALID_PALETTES.has(el('posterPalette').value) ? el('posterPalette').value : prefs.palette;
+    const showStats = el('posterShowStats').checked;
+    prefs.posterLayout = layout;
+    prefs.posterShowStats = showStats;
+    savePrefs();
+
+    const pal = PALETTES[palKey] || PALETTES.sumi;
+    const W = layout === 'landscape' ? 1600 : 1200;
+    const H = layout === 'landscape' ? 1000 : 1500;
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Paper backdrop & inner card
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, W, H);
+    const pad = layout === 'landscape' ? 56 : 64;
+    ctx.fillStyle = pal.card;
+    ctx.strokeStyle = pal.rule;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(pad, pad, W - pad * 2, H - pad * 2, 24);
+    ctx.fill();
+    ctx.stroke();
+
+    const track = activeTrack();
+    const trackIdx = data.tracks.indexOf(track);
+    const trackName = trackDisplayName(track, trackIdx);
+    const stats = computeYearStats(track.id, viewYear);
+    const map = data.entries[track.id] || {};
+    const innerX = pad + (layout === 'landscape' ? 68 : 66);
+    const innerW = W - innerX * 2;
+
+    // Title header
+    ctx.fillStyle = pal.ink;
+    ctx.textBaseline = 'top';
+    ctx.font = layout === 'landscape' ? '600 72px system-ui, -apple-system, sans-serif' : '600 84px system-ui, -apple-system, sans-serif';
+    ctx.fillText(String(viewYear), innerX, pad + 54);
+
+    ctx.fillStyle = pal.muted;
+    ctx.font = '500 28px system-ui, -apple-system, sans-serif';
+    ctx.fillText(`${tr('appName')} · ${trackName}`, innerX, pad + (layout === 'landscape' ? 138 : 152));
+
+    if (showStats) {
+      ctx.textAlign = 'right';
+      ctx.fillStyle = pal.ink;
+      ctx.font = '600 30px system-ui, -apple-system, sans-serif';
+      ctx.fillText(`${stats.logged} / ${stats.total}`, W - innerX, pad + 72);
+      ctx.fillStyle = pal.muted;
+      ctx.font = '400 22px system-ui, -apple-system, sans-serif';
+      ctx.fillText(fmt(tr('longestFmt'), { n: stats.longest }), W - innerX, pad + 114);
+      ctx.textAlign = 'left';
+    }
+
+    // Hairline rule
+    const ruleY = pad + (layout === 'landscape' ? 196 : 218);
+    ctx.strokeStyle = pal.rule;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(innerX, ruleY);
+    ctx.lineTo(W - innerX, ruleY);
+    ctx.stroke();
+
+    // Dot grid geometry
+    const gridTop = ruleY + (layout === 'landscape' ? 42 : 52);
+    const gridBottom = H - pad - 110;
+    const gridH = gridBottom - gridTop;
+
+    if (layout === 'landscape') {
+      // 12 rows x 31 columns
+      const labelW = 68;
+      const availW = innerW - labelW;
+      const stepX = availW / 31;
+      const stepY = gridH / 12;
+      const r = Math.min(stepX, stepY) * 0.36;
+
+      ctx.font = '500 20px system-ui, -apple-system, sans-serif';
+      ctx.textBaseline = 'middle';
+      for (let m = 1; m <= 12; m++) {
+        const cy = gridTop + stepY * (m - 0.5);
+        ctx.fillStyle = pal.muted;
+        ctx.fillText(pad2(m), innerX, cy);
+        const dim = daysInMonth(viewYear, m);
+        for (let d = 1; d <= dim; d++) {
+          const cx = innerX + labelW + stepX * (d - 0.5);
+          const lv = map[formatDate(viewYear, m, d)]?.level || 0;
+          ctx.fillStyle = pal.dots[lv] || pal.dots[0];
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    } else {
+      // Portrait: 3 cols x 4 rows of crisp mini-month dot blocks (7x5)
+      const cols = 3;
+      const rows = 4;
+      const gapX = 48;
+      const gapY = 44;
+      const cellW = (innerW - gapX * (cols - 1)) / cols;
+      const cellH = (gridH - gapY * (rows - 1)) / rows;
+      const headH = 38;
+      const stepX = cellW / 7;
+      const stepY = (cellH - headH) / 5;
+      const r = Math.min(stepX, stepY) * 0.35;
+
+      ctx.textBaseline = 'top';
+      for (let m = 1; m <= 12; m++) {
+        const col = (m - 1) % cols;
+        const row = Math.floor((m - 1) / cols);
+        const mx = innerX + col * (cellW + gapX);
+        const my = gridTop + row * (cellH + gapY);
+
+        ctx.fillStyle = pal.muted;
+        ctx.font = '600 22px system-ui, -apple-system, sans-serif';
+        let mLabel = pad2(m);
+        try {
+          mLabel = `${pad2(m)}  ${new Intl.DateTimeFormat(currentLang(), { month: 'short' }).format(new Date(viewYear, m - 1, 1))}`;
+        } catch {}
+        ctx.fillText(mLabel, mx, my);
+
+        const dim = daysInMonth(viewYear, m);
+        for (let d = 1; d <= dim; d++) {
+          const dc = (d - 1) % 7;
+          const dr = Math.floor((d - 1) / 7);
+          const cx = mx + stepX * (dc + 0.5);
+          const cy = my + headH + stepY * (dr + 0.5);
+          const lv = map[formatDate(viewYear, m, d)]?.level || 0;
+          ctx.fillStyle = pal.dots[lv] || pal.dots[0];
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Footer legend + colophon
+    const footY = H - pad - 60;
+    ctx.strokeStyle = pal.rule;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(innerX, footY - 18);
+    ctx.lineTo(W - innerX, footY - 18);
+    ctx.stroke();
+
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = pal.muted;
+    ctx.font = '400 20px system-ui, -apple-system, sans-serif';
+    ctx.fillText(tr('posterColophon'), innerX, footY + 12);
+
+    for (let i = 0; i <= 5; i++) {
+      ctx.fillStyle = pal.dots[i];
+      ctx.beginPath();
+      ctx.arc(W - innerX - (5 - i) * 26, footY + 12, 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.setAttribute('download', filename);
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  el('openPoster').addEventListener('click', () => {
+    el('posterPalette').value = prefs.palette;
+    el('posterLayout').value = prefs.posterLayout;
+    el('posterShowStats').checked = prefs.posterShowStats;
+    renderPoster();
+    el('posterDialog').showModal();
+  });
+  el('posterPalette').addEventListener('change', renderPoster);
+  el('posterLayout').addEventListener('change', renderPoster);
+  el('posterShowStats').addEventListener('change', renderPoster);
+
+  el('downloadPoster').addEventListener('click', () => {
+    renderPoster();
+    el('posterCanvas').toBlob(blob => {
+      if (!blob) return;
+      downloadBlob(blob, `dot-year-${viewYear}.png`);
+      showToast(tr('exportedPng'));
+    }, 'image/png');
+  });
+
+  async function sharePosterImage() {
+    renderPoster();
+    const blob = await new Promise(resolve => el('posterCanvas').toBlob(resolve, 'image/png'));
+    if (!blob) return;
+    const filename = `dot-year-${viewYear}.png`;
+    if (typeof File === 'function' && navigator.share && navigator.canShare) {
+      const file = new File([blob], filename, { type: 'image/png' });
+      try {
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: `${tr('shareTitle')} ${viewYear}` });
+          showToast(tr('sharedToast'));
+          return;
+        }
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    downloadBlob(blob, filename);
+    showToast(tr('exportedPng'));
+  }
+  el('sharePoster').addEventListener('click', () => { sharePosterImage().catch(() => {}); });
+
+  // Clean URL share (R053 high-motivation action — NEVER includes user notes or entries)
+  async function shareAppLink() {
+    const shareUrl = location.protocol === 'file:'
+      ? 'https://peterkuo.github.io/dot-year/'
+      : `https://peterkuo.github.io/dot-year/?lang=${encodeURIComponent(currentLang())}`;
+    const shareData = { title: tr('shareTitle'), text: tr('shareText'), url: shareUrl };
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        showToast(tr('sharedToast'));
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showToast(tr('copiedToast'));
+    } catch {
+      showToast(tr('copyFailed'));
+    }
+  }
+  el('shareBtn').addEventListener('click', () => { shareAppLink().catch(() => {}); });
+
+  // Backup & Restore JSON
+  function updateBackupSummary() {
+    const s = countStatsForData(data);
+    el('backupSummary').textContent = fmt(tr('backupSummaryFmt'), s);
+  }
+
+  function resetImportUI() {
+    pendingImport = null;
+    el('importPreview').hidden = true;
+    el('importJsonFile').value = '';
+  }
+
+  el('openBackup').addEventListener('click', () => {
+    resetImportUI();
+    clearAllArmed = false;
+    clearTimeout(clearAllTimer);
+    el('clearAllData').textContent = tr('clearAll');
+    updateBackupSummary();
+    el('backupDialog').showModal();
+  });
+
+  el('exportJson').addEventListener('click', () => {
+    const payload = {
+      app: 'dot-year',
+      schemaVersion: SCHEMA_VERSION,
+      exportedAt: new Date().toISOString(),
+      prefs,
+      data
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' });
+    downloadBlob(blob, `dot-year-backup-${today}.json`);
+    showToast(tr('exportedJson'));
+  });
+
+  el('importJsonBtn').addEventListener('click', () => el('importJsonFile').click());
+  el('importJsonFile').addEventListener('change', async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const rawData = parsed && typeof parsed === 'object' && parsed.data ? parsed.data : parsed;
+      const clean = sanitizeData(rawData);
+      if (!clean) throw Error('Invalid schema');
+      pendingImport = {
+        data: clean,
+        palette: VALID_PALETTES.has(parsed?.prefs?.palette) ? parsed.prefs.palette : null
+      };
+      const s = countStatsForData(clean);
+      el('importPreviewText').textContent = fmt(tr('importPreviewFmt'), s);
+      el('importPreview').hidden = false;
+    } catch {
+      resetImportUI();
+      showToast(tr('importInvalid'));
+    }
+  });
+
+  el('confirmImportReplace').addEventListener('click', () => {
+    if (!pendingImport) return;
+    const backup = cloneData(data);
+    data = cloneData(pendingImport.data);
+    if (pendingImport.palette) applyPalette(pendingImport.palette);
+    saveData();
+    resetImportUI();
+    updateBackupSummary();
+    renderAll();
+    el('backupDialog').close();
+    showToast(tr('importDone'), () => {
+      data = backup;
+      saveData();
+      renderAll();
+    });
+  });
+
+  el('confirmImportMerge').addEventListener('click', () => {
+    if (!pendingImport) return;
+    const backup = cloneData(data);
+    for (const incomingTrack of pendingImport.data.tracks) {
+      let existing = data.tracks.find(t => t.id === incomingTrack.id);
+      if (!existing && data.tracks.length < MAX_TRACKS) {
+        existing = { ...incomingTrack };
+        data.tracks.push(existing);
+        data.entries[existing.id] = {};
+      }
+      if (!existing) existing = data.tracks[0];
+      if (!data.entries[existing.id]) data.entries[existing.id] = {};
+      const srcMap = pendingImport.data.entries[incomingTrack.id] || {};
+      for (const [dateKey, entry] of Object.entries(srcMap)) {
+        const cur = data.entries[existing.id][dateKey];
+        if (!cur) {
+          data.entries[existing.id][dateKey] = { ...entry };
+        } else {
+          data.entries[existing.id][dateKey] = {
+            level: Math.max(cur.level, entry.level),
+            note: cur.note && cur.note.trim() ? cur.note : entry.note
+          };
+        }
+      }
+    }
+    saveData();
+    resetImportUI();
+    updateBackupSummary();
+    renderAll();
+    el('backupDialog').close();
+    showToast(tr('importDone'), () => {
+      data = backup;
+      saveData();
+      renderAll();
+    });
+  });
+
+  el('cancelImport').addEventListener('click', resetImportUI);
+
+  el('clearAllData').addEventListener('click', () => {
+    if (!clearAllArmed) {
+      clearAllArmed = true;
+      el('clearAllData').textContent = tr('clearAllConfirm');
+      clearTimeout(clearAllTimer);
+      clearAllTimer = setTimeout(() => {
+        clearAllArmed = false;
+        el('clearAllData').textContent = tr('clearAll');
+      }, 4000);
+      return;
+    }
+    clearAllArmed = false;
+    clearTimeout(clearAllTimer);
+    el('clearAllData').textContent = tr('clearAll');
+    const backup = cloneData(data);
+    data = defaultData();
+    saveData();
+    updateBackupSummary();
+    renderAll();
+    el('backupDialog').close();
+    showToast(tr('erasedToast'), () => {
+      data = backup;
+      saveData();
+      renderAll();
+    });
+  });
+
+  // Help & Preferences
+  el('help').addEventListener('click', () => el('helpDialog').showModal());
+  el('paletteSelect').addEventListener('change', () => applyPalette(el('paletteSelect').value));
+
+  // Keyboard shortcut: ? opens help when not typing in input
+  document.addEventListener('keydown', event => {
+    const tag = event.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (!el('helpDialog').open) el('helpDialog').showModal();
+    }
+  });
+
+  // Language switching
+  function translate() {
+    const code = currentLang();
+    const t = messages[code];
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.title = t.appName;
+    language.options[0].textContent = t.auto;
+    language.value = choice || 'auto';
+    for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+    for (const id of ['closeTracks', 'closePoster', 'closeBackup']) el(id).setAttribute('aria-label', t.close);
+    el('prevYear').setAttribute('aria-label', t.prevYear);
+    el('nextYear').setAttribute('aria-label', t.nextYear);
+    el('clearDay').setAttribute('aria-label', t.clearDay);
+    el('manageTracks').setAttribute('aria-label', t.tracksBtn);
+    noteInput.placeholder = t.notePlaceholder;
+    noteInput.setAttribute('aria-label', t.noteLabel);
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const k = node.dataset.text;
+      if (t[k] !== undefined) node.textContent = t[k];
+    }
+    const fb = el('feedback');
+    if (fb) {
+      const ver = typeof RELEASE === 'string' ? RELEASE : '';
+      const params = new URLSearchParams({ app: 'dot-year', v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+    if (clearAllArmed) el('clearAllData').textContent = t.clearAllConfirm;
+    renderAll();
+    if (el('posterDialog').open) renderPoster();
+  }
+
+  language.addEventListener('change', () => {
+    choice = matchLanguage(language.value);
+    if (choice) writeStorage(STORAGE_LANG, choice);
+    else removeStorage(STORAGE_LANG);
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  });
+
+  window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+  // Boot
+  applyPalette(prefs.palette);
+  translate();
+})();
+</script>
+</body>
+</html>

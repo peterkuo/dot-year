@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-palette="sumi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f4f1ea">
+  <meta name="description" content="Dot Year — a calm, 100% offline 365-day dot matrix journal. Tap once a day in 3 seconds, keep your notes private on-device, back up as JSON, and export an annual PNG poster.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dot Year">
+  <meta property="og:description" content="A calm, 100% offline 365-day dot matrix journal. Zero accounts, zero uploads, instant PNG poster export.">
+  <meta property="og:url" content="https://peterkuo.github.io/dot-year/">
+  <title>Dot Year</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div id="errorBar" class="error-bar" role="alert" hidden>
+    <span id="errorText" data-text="errorGeneric">Something went wrong.</span>
+    <button id="errorReload" type="button" data-text="reload">Reload</button>
+  </div>
+
+  <main>
+    <header class="app-header">
+      <div class="brand-block">
+        <strong id="appTitle" data-text="appName">Dot Year</strong>
+        <span class="meta-line" dir="ltr">
+          <small id="version">v001</small>
+          <small class="beta-tag">· Beta</small>
+          <small class="author-tag">by TaiOne</small>
+        </span>
+      </div>
+      <div class="header-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="wall-bar" aria-label="Year and tracks">
+      <div class="year-nav">
+        <button id="prevYear" type="button" class="icon-btn subtle-btn" aria-label="Previous year">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <span id="yearLabel" class="year-label tabular" dir="ltr">2026</span>
+        <button id="nextYear" type="button" class="icon-btn subtle-btn" aria-label="Next year">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="track-strip">
+        <div id="trackTabs" class="track-tabs" role="tablist" aria-label="Tracks"></div>
+        <button id="manageTracks" type="button" class="chip-btn icon-chip" aria-label="Tracks">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span data-text="tracksBtn">Tracks</span>
+        </button>
+      </div>
+
+      <div id="statsSummary" class="stats-summary tabular" dir="ltr" aria-live="polite">0 / 365</div>
+    </section>
+
+    <section class="wall-card" aria-label="365-day dot matrix">
+      <div id="dotWall" class="dot-wall" role="grid" aria-label="Year dots"></div>
+      <div class="wall-legend">
+        <span id="streakLabel" class="legend-stat tabular" dir="ltr"></span>
+        <div class="legend-scale" aria-hidden="true">
+          <span data-text="less">Less</span>
+          <i class="swatch s0"></i>
+          <i class="swatch s1"></i>
+          <i class="swatch s2"></i>
+          <i class="swatch s3"></i>
+          <i class="swatch s4"></i>
+          <i class="swatch s5"></i>
+          <span data-text="more">More</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="todayDock" class="today-dock" aria-label="Daily entry">
+      <div class="dock-top">
+        <div class="dock-date-wrap">
+          <span id="selectedDate" class="dock-date tabular" dir="ltr">2026-12-25</span>
+          <span id="selectedTag" class="dock-tag" data-text="today">Today</span>
+          <span id="hasNoteDot" class="note-indicator" hidden aria-hidden="true"></span>
+        </div>
+        <div class="dock-top-actions">
+          <button id="jumpToday" type="button" class="chip-btn" hidden data-text="jumpToday">Today</button>
+          <button id="clearDay" type="button" class="icon-btn subtle-btn" aria-label="Clear day" disabled>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="intensity-row" role="group" aria-label="Intensity scale">
+        <button id="level1" type="button" class="level-btn" data-level="1" aria-pressed="false" aria-label="Level 1">
+          <span class="level-dot s1" aria-hidden="true"></span>
+          <span class="level-num tabular">1</span>
+        </button>
+        <button id="level2" type="button" class="level-btn" data-level="2" aria-pressed="false" aria-label="Level 2">
+          <span class="level-dot s2" aria-hidden="true"></span>
+          <span class="level-num tabular">2</span>
+        </button>
+        <button id="level3" type="button" class="level-btn" data-level="3" aria-pressed="false" aria-label="Level 3">
+          <span class="level-dot s3" aria-hidden="true"></span>
+          <span class="level-num tabular">3</span>
+        </button>
+        <button id="level4" type="button" class="level-btn" data-level="4" aria-pressed="false" aria-label="Level 4">
+          <span class="level-dot s4" aria-hidden="true"></span>
+          <span class="level-num tabular">4</span>
+        </button>
+        <button id="level5" type="button" class="level-btn" data-level="5" aria-pressed="false" aria-label="Level 5">
+          <span class="level-dot s5" aria-hidden="true"></span>
+          <span class="level-num tabular">5</span>
+        </button>
+      </div>
+
+      <div class="note-row">
+        <svg class="note-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <input id="noteInput" type="text" maxlength="120" autocomplete="off" spellcheck="true" placeholder="One-line note (optional)…" aria-label="Short note">
+        <span id="noteCount" class="note-count tabular" dir="ltr">0/120</span>
+      </div>
+    </section>
+
+    <nav class="action-strip" aria-label="Tools">
+      <button id="openPoster" type="button" class="strip-btn">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span data-text="posterBtn">Poster</span>
+      </button>
+      <button id="shareBtn" type="button" class="strip-btn">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        <span data-text="shareBtn">Share</span>
+      </button>
+      <button id="openBackup" type="button" class="strip-btn">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span data-text="backupBtn">Backup</span>
+      </button>
+    </nav>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" class="icon-btn subtle-btn" aria-label="Close">×</button>
+    </form>
+
+    <div class="pref-box">
+      <label for="paletteSelect" data-text="paletteLabel">Palette</label>
+      <select id="paletteSelect">
+        <option value="sumi" data-text="paletteSumi">Sumi (Grayscale)</option>
+        <option value="earth" data-text="paletteEarth">Earth (Clay)</option>
+        <option value="moss" data-text="paletteMoss">Moss (Forest)</option>
+      </select>
+    </div>
+
+    <div class="help-copy">
+      <p data-text="guideIntro"></p>
+      <p data-text="guideTracks"></p>
+      <p data-text="guidePrivacy"></p>
+    </div>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="dot-year.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=dot-year&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <dialog id="tracksDialog" aria-labelledby="tracksTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="tracksTitle" data-text="tracksTitle">Habit tracks (1–3)</h2>
+      <button id="closeTracks" type="submit" class="icon-btn subtle-btn" aria-label="Close">×</button>
+    </form>
+    <p class="dialog-note" data-text="tracksHint">Keep up to 3 calm tracks. Deleting a track removes its dots (you can undo right away).</p>
+    <div id="tracksList" class="tracks-list"></div>
+    <button id="addTrack" type="button" class="primary-btn full-btn" data-text="addTrack">Add track</button>
+  </dialog>
+
+  <dialog id="posterDialog" class="wide-dialog" aria-labelledby="posterTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="posterTitle" data-text="posterTitle">Export annual poster</h2>
+      <button id="closePoster" type="submit" class="icon-btn subtle-btn" aria-label="Close">×</button>
+    </form>
+    <div class="poster-controls">
+      <label class="ctrl-field">
+        <span data-text="paletteLabel">Palette</span>
+        <select id="posterPalette">
+          <option value="sumi" data-text="paletteSumi">Sumi (Grayscale)</option>
+          <option value="earth" data-text="paletteEarth">Earth (Clay)</option>
+          <option value="moss" data-text="paletteMoss">Moss (Forest)</option>
+        </select>
+      </label>
+      <label class="ctrl-field">
+        <span data-text="layoutLabel">Layout</span>
+        <select id="posterLayout">
+          <option value="portrait" data-text="layoutPortrait">Portrait</option>
+          <option value="landscape" data-text="layoutLandscape">Landscape</option>
+        </select>
+      </label>
+      <label class="ctrl-check">
+        <input id="posterShowStats" type="checkbox" checked>
+        <span data-text="posterShowStats">Include summary stats</span>
+      </label>
+    </div>
+    <p class="dialog-note" data-text="posterPrivacyNote">Private notes are never printed onto the poster image.</p>
+    <div class="poster-preview-wrap">
+      <canvas id="posterCanvas" width="1200" height="1500" aria-label="Annual poster preview"></canvas>
+    </div>
+    <div class="dialog-actions">
+      <button id="downloadPoster" type="button" class="primary-btn" data-text="downloadPng">Download PNG</button>
+      <button id="sharePoster" type="button" class="secondary-btn" data-text="sharePoster">Share image</button>
+    </div>
+  </dialog>
+
+  <dialog id="backupDialog" aria-labelledby="backupTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="backupTitle" data-text="backupTitle">Backup &amp; restore</h2>
+      <button id="closeBackup" type="submit" class="icon-btn subtle-btn" aria-label="Close">×</button>
+    </form>
+    <p class="dialog-note" data-text="backupHint">Everything stays 100% in this browser. Export a JSON file regularly to safeguard or move your history.</p>
+    <div id="backupSummary" class="backup-summary tabular"></div>
+    <div class="dialog-actions vertical-actions">
+      <button id="exportJson" type="button" class="primary-btn full-btn" data-text="exportJson">Export JSON backup</button>
+      <button id="importJsonBtn" type="button" class="secondary-btn full-btn" data-text="importJson">Import / restore JSON</button>
+      <input id="importJsonFile" type="file" accept=".json,application/json" hidden>
+    </div>
+    <div id="importPreview" class="import-preview" hidden>
+      <p id="importPreviewText" class="tabular"></p>
+      <div class="dialog-actions">
+        <button id="confirmImportMerge" type="button" class="primary-btn" data-text="importMerge">Merge</button>
+        <button id="confirmImportReplace" type="button" class="secondary-btn" data-text="importReplace">Replace all</button>
+        <button id="cancelImport" type="button" class="secondary-btn" data-text="cancel">Cancel</button>
+      </div>
+    </div>
+    <div class="danger-zone">
+      <button id="clearAllData" type="button" class="danger-btn" data-text="clearAll">Erase all local data</button>
+    </div>
+  </dialog>
+</body>
+</html>
