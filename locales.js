@@ -101,7 +101,13 @@ const messages = {
     "shareTitle": "Dot Year",
     "shareText": "Dot Year — a quiet offline 365-day dot matrix journal.",
     "posterSubtitle": "365-day dot wall",
-    "posterColophon": "Dot Year · Local-first · by TaiOne"
+    "posterColophon": "Dot Year · Local-first · by TaiOne",
+    "prevDay": "Previous day",
+    "nextDay": "Next day",
+    "notesTitle": "Notes ({year})",
+    "notesEmpty": "No notes written in {year} yet.",
+    "importSkippedToast": "Backup restored ({n} extra tracks skipped)",
+    "shareLinkBtn": "Share app link"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -203,7 +209,13 @@ const messages = {
     "shareTitle": "一格一記 365 點陣牆",
     "shareText": "一格一記 — 安靜、100% 離線的 365 天點陣微紀錄。",
     "posterSubtitle": "365 點陣牆",
-    "posterColophon": "一格一記 · 本機離線 · by TaiOne"
+    "posterColophon": "一格一記 · 本機離線 · by TaiOne",
+    "prevDay": "前一天",
+    "nextDay": "後一天",
+    "notesTitle": "{year} 年筆記回顧",
+    "notesEmpty": "{year} 年還沒有寫下短筆記。",
+    "importSkippedToast": "已還原備份（略過 {n} 條超出上限的習慣軌）",
+    "shareLinkBtn": "分享網站連結"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -305,7 +317,13 @@ const messages = {
     "shareTitle": "一格一记 365 点阵墙",
     "shareText": "一格一记 — 安静、100% 离线的 365 天点阵微记录。",
     "posterSubtitle": "365 点阵墙",
-    "posterColophon": "一格一记 · 本机离线 · by TaiOne"
+    "posterColophon": "一格一记 · 本机离线 · by TaiOne",
+    "prevDay": "前一天",
+    "nextDay": "后一天",
+    "notesTitle": "{year} 年笔记回顾",
+    "notesEmpty": "{year} 年还没有写下短笔记。",
+    "importSkippedToast": "已还原备份（跳过 {n} 条超出上限的习惯轨）",
+    "shareLinkBtn": "分享应用链接"
   },
   "ja": {
     "name": "日本語",
@@ -407,7 +425,13 @@ const messages = {
     "shareTitle": "ドットイヤー 365",
     "shareText": "ドットイヤー — 静かで完全オフラインの365日ドット記録。",
     "posterSubtitle": "365 ドットウォール",
-    "posterColophon": "ドットイヤー · オフライン · by TaiOne"
+    "posterColophon": "ドットイヤー · オフライン · by TaiOne",
+    "prevDay": "前の日",
+    "nextDay": "次の日",
+    "notesTitle": "{year}年のメモ",
+    "notesEmpty": "{year}年のメモはまだありません。",
+    "importSkippedToast": "復元しました（上限超えの{n}件はスキップ）",
+    "shareLinkBtn": "アプリのリンクを共有"
   },
   "ko": {
     "name": "한국어",
@@ -509,7 +533,13 @@ const messages = {
     "shareTitle": "도트 이어 365",
     "shareText": "도트 이어 — 조용한 100% 오프라인 365일 도트 기록.",
     "posterSubtitle": "365 도트 월",
-    "posterColophon": "도트 이어 · 오프라인 · by TaiOne"
+    "posterColophon": "도트 이어 · 오프라인 · by TaiOne",
+    "prevDay": "이전 날",
+    "nextDay": "다음 날",
+    "notesTitle": "{year}년 메모",
+    "notesEmpty": "{year}년에 작성된 메모가 없습니다.",
+    "importSkippedToast": "복원 완료 (최대 개수 초과 트랙 {n}개 건너뜀)",
+    "shareLinkBtn": "앱 링크 공유"
   },
   "es": {
     "name": "Español",
@@ -611,7 +641,13 @@ const messages = {
     "shareTitle": "Año de Puntos",
     "shareText": "Año de Puntos — un diario sereno y offline de 365 puntos.",
     "posterSubtitle": "Muro de 365 puntos",
-    "posterColophon": "Año de Puntos · Local · by TaiOne"
+    "posterColophon": "Año de Puntos · Local · by TaiOne",
+    "prevDay": "Día anterior",
+    "nextDay": "Día siguiente",
+    "notesTitle": "Notas ({year})",
+    "notesEmpty": "Aún no hay notas escritas en {year}.",
+    "importSkippedToast": "Copia restaurada ({n} pistas extra omitidas)",
+    "shareLinkBtn": "Compartir enlace de la app"
   },
   "pt": {
     "name": "Português",
@@ -713,7 +749,13 @@ const messages = {
     "shareTitle": "Ano em Pontos",
     "shareText": "Ano em Pontos — um diário sereno e offline de 365 pontos.",
     "posterSubtitle": "Mural de 365 pontos",
-    "posterColophon": "Ano em Pontos · Local · by TaiOne"
+    "posterColophon": "Ano em Pontos · Local · by TaiOne",
+    "prevDay": "Dia anterior",
+    "nextDay": "Dia seguinte",
+    "notesTitle": "Notas ({year})",
+    "notesEmpty": "Nenhuma nota escrita em {year} ainda.",
+    "importSkippedToast": "Backup restaurado ({n} trilhas extras ignoradas)",
+    "shareLinkBtn": "Compartilhar link do app"
   },
   "fr": {
     "name": "Français",
@@ -815,7 +857,13 @@ const messages = {
     "shareTitle": "Année en Points",
     "shareText": "Année en Points — un journal hors ligne de 365 points.",
     "posterSubtitle": "Mur de 365 points",
-    "posterColophon": "Année en Points · Local · by TaiOne"
+    "posterColophon": "Année en Points · Local · by TaiOne",
+    "prevDay": "Jour précédent",
+    "nextDay": "Jour suivant",
+    "notesTitle": "Notes ({year})",
+    "notesEmpty": "Aucune note écrite en {year} pour le moment.",
+    "importSkippedToast": "Sauvegarde restaurée ({n} pistes en trop ignorées)",
+    "shareLinkBtn": "Partager le lien"
   },
   "de": {
     "name": "Deutsch",
@@ -917,7 +965,13 @@ const messages = {
     "shareTitle": "Punktejahr 365",
     "shareText": "Punktejahr — ein ruhiges Offline-365-Tage-Punkteraster.",
     "posterSubtitle": "365-Punkte-Wand",
-    "posterColophon": "Punktejahr · Lokal · by TaiOne"
+    "posterColophon": "Punktejahr · Lokal · by TaiOne",
+    "prevDay": "Vorheriger Tag",
+    "nextDay": "Nächster Tag",
+    "notesTitle": "Notizen ({year})",
+    "notesEmpty": "Noch keine Notizen für {year}.",
+    "importSkippedToast": "Backup wiederhergestellt ({n} zusätzliche Spuren übersprungen)",
+    "shareLinkBtn": "App-Link teilen"
   },
   "it": {
     "name": "Italiano",
@@ -1019,7 +1073,13 @@ const messages = {
     "shareTitle": "Anno a Punti",
     "shareText": "Anno a Punti — diario offline di 365 punti.",
     "posterSubtitle": "Parete di 365 punti",
-    "posterColophon": "Anno a Punti · Locale · by TaiOne"
+    "posterColophon": "Anno a Punti · Locale · by TaiOne",
+    "prevDay": "Giorno precedente",
+    "nextDay": "Giorno successivo",
+    "notesTitle": "Note ({year})",
+    "notesEmpty": "Nessuna nota scritta nel {year}.",
+    "importSkippedToast": "Backup ripristinato ({n} tracce extra saltate)",
+    "shareLinkBtn": "Condividi link app"
   },
   "ru": {
     "name": "Русский",
@@ -1121,7 +1181,13 @@ const messages = {
     "shareTitle": "Год в точках 365",
     "shareText": "Год в точках — тихий офлайн-дневник 365 дней.",
     "posterSubtitle": "Стена 365 точек",
-    "posterColophon": "Год в точках · Локально · by TaiOne"
+    "posterColophon": "Год в точках · Локально · by TaiOne",
+    "prevDay": "Предыдущий день",
+    "nextDay": "Следующий день",
+    "notesTitle": "Заметки ({year})",
+    "notesEmpty": "За {year} год заметок пока нет.",
+    "importSkippedToast": "Восстановлено (пропущено лишних треков: {n})",
+    "shareLinkBtn": "Поделиться ссылкой"
   },
   "tr": {
     "name": "Türkçe",
@@ -1223,7 +1289,13 @@ const messages = {
     "shareTitle": "Nokta Yılı 365",
     "shareText": "Nokta Yılı — sakin ve çevrimdışı 365 günlük nokta günlüğü.",
     "posterSubtitle": "365 nokta duvarı",
-    "posterColophon": "Nokta Yılı · Yerel · by TaiOne"
+    "posterColophon": "Nokta Yılı · Yerel · by TaiOne",
+    "prevDay": "Önceki gün",
+    "nextDay": "Sonraki gün",
+    "notesTitle": "Notlar ({year})",
+    "notesEmpty": "{year} yılında henüz not yazılmadı.",
+    "importSkippedToast": "Yedek geri yüklendi ({n} fazla iz atlandı)",
+    "shareLinkBtn": "Uygulama bağlantısını paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -1325,7 +1397,13 @@ const messages = {
     "shareTitle": "سنة النقاط 365",
     "shareText": "سنة النقاط — يوميات هادئة دون اتصال من 365 نقطة.",
     "posterSubtitle": "جدار 365 نقطة",
-    "posterColophon": "سنة النقاط · محلي · by TaiOne"
+    "posterColophon": "سنة النقاط · محلي · by TaiOne",
+    "prevDay": "اليوم السابق",
+    "nextDay": "اليوم التالي",
+    "notesTitle": "ملاحظات ({year})",
+    "notesEmpty": "لا توجد ملاحظات مكتوبة في {year} بعد.",
+    "importSkippedToast": "تمت الاستعادة (تم تخطي {n} مسارات إضافية)",
+    "shareLinkBtn": "مشاركة رابط التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1427,7 +1505,13 @@ const messages = {
     "shareTitle": "डॉट ईयर 365",
     "shareText": "डॉट ईयर — शांत और ऑफ़लाइन 365 दिन की डॉट डायरी।",
     "posterSubtitle": "365 डॉट वॉल",
-    "posterColophon": "डॉट ईयर · लोकल · by TaiOne"
+    "posterColophon": "डॉट ईयर · लोकल · by TaiOne",
+    "prevDay": "पिछला दिन",
+    "nextDay": "अगला दिन",
+    "notesTitle": "नोट्स ({year})",
+    "notesEmpty": "{year} में अभी कोई नोट नहीं लिखा गया।",
+    "importSkippedToast": "बैकअप बहाल हुआ ({n} अतिरिक्त ट्रैक छोड़े गए)",
+    "shareLinkBtn": "ऐप लिंक साझा करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1529,7 +1613,13 @@ const messages = {
     "shareTitle": "ডট ইয়ার ৩৬৫",
     "shareText": "ডট ইয়ার — শান্ত ও অফলাইন ৩৬৫ দিনের ডট ডায়েরি।",
     "posterSubtitle": "৩৬৫ ডট ওয়াল",
-    "posterColophon": "ডট ইয়ার · লোকাল · by TaiOne"
+    "posterColophon": "ডট ইয়ার · লোকাল · by TaiOne",
+    "prevDay": "আগের দিন",
+    "nextDay": "পরের দিন",
+    "notesTitle": "নোট ({year})",
+    "notesEmpty": "{year} সালে এখনো কোনো নোট লেখা হয়নি।",
+    "importSkippedToast": "ব্যাকআপ পুনরুদ্ধার হয়েছে ({n}টি অতিরিক্ত ট্র্যাক বাদ দেওয়া হয়েছে)",
+    "shareLinkBtn": "অ্যাপ লিংক শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1631,7 +1721,13 @@ const messages = {
     "shareTitle": "Tahun Titik 365",
     "shareText": "Tahun Titik — jurnal 365 hari luring yang tenang.",
     "posterSubtitle": "Dinding 365 titik",
-    "posterColophon": "Tahun Titik · Lokal · by TaiOne"
+    "posterColophon": "Tahun Titik · Lokal · by TaiOne",
+    "prevDay": "Hari sebelumnya",
+    "nextDay": "Hari berikutnya",
+    "notesTitle": "Catatan ({year})",
+    "notesEmpty": "Belum ada catatan di tahun {year}.",
+    "importSkippedToast": "Cadangan dipulihkan ({n} jalur ekstra dilewati)",
+    "shareLinkBtn": "Bagikan tautan aplikasi"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1733,7 +1829,13 @@ const messages = {
     "shareTitle": "Năm Chấm 365",
     "shareText": "Năm Chấm — nhật ký 365 chấm yên tĩnh, ngoại tuyến.",
     "posterSubtitle": "Bảng 365 chấm",
-    "posterColophon": "Năm Chấm · Cục bộ · by TaiOne"
+    "posterColophon": "Năm Chấm · Cục bộ · by TaiOne",
+    "prevDay": "Ngày trước",
+    "nextDay": "Ngày sau",
+    "notesTitle": "Ghi chú ({year})",
+    "notesEmpty": "Chưa có ghi chú nào trong năm {year}.",
+    "importSkippedToast": "Đã khôi phục (bỏ qua {n} mục vượt giới hạn)",
+    "shareLinkBtn": "Chia sẻ liên kết ứng dụng"
   },
   "th": {
     "name": "ไทย",
@@ -1835,7 +1937,13 @@ const messages = {
     "shareTitle": "ปีแห่งจุด 365",
     "shareText": "ปีแห่งจุด — บันทึก 365 จุดออฟไลน์ที่สงบเรียบง่าย",
     "posterSubtitle": "ผนัง 365 จุด",
-    "posterColophon": "ปีแห่งจุด · ในเครื่อง · by TaiOne"
+    "posterColophon": "ปีแห่งจุด · ในเครื่อง · by TaiOne",
+    "prevDay": "วันก่อนหน้า",
+    "nextDay": "วันถัดไป",
+    "notesTitle": "บันทึก ({year})",
+    "notesEmpty": "ยังไม่มีบันทึกในปี {year}",
+    "importSkippedToast": "กู้คืนสำเร็จ (ข้าม {n} แทร็กที่เกินกำหนด)",
+    "shareLinkBtn": "แชร์ลิงก์แอป"
   }
 };
 

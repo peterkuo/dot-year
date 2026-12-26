@@ -35,7 +35,7 @@
       <div class="brand-block">
         <strong id="appTitle" data-text="appName">Dot Year</strong>
         <span class="meta-line" dir="ltr">
-          <small id="version">v001</small>
+          <small id="version">v002</small>
           <small class="beta-tag">· Beta</small>
           <small class="author-tag">by TaiOne</small>
         </span>
@@ -71,7 +71,10 @@
     <section class="wall-card" aria-label="365-day dot matrix">
       <div id="dotWall" class="dot-wall" role="grid" aria-label="Year dots"></div>
       <div class="wall-legend">
-        <span id="streakLabel" class="legend-stat tabular" dir="ltr"></span>
+        <div class="legend-stats">
+          <span id="streakLabel" class="legend-stat tabular" dir="ltr"></span>
+          <button id="openNotes" type="button" class="legend-notes-btn tabular"></button>
+        </div>
         <div class="legend-scale" aria-hidden="true">
           <span data-text="less">Less</span>
           <i class="swatch s0"></i>
@@ -88,14 +91,22 @@
     <section id="todayDock" class="today-dock" aria-label="Daily entry">
       <div class="dock-top">
         <div class="dock-date-wrap">
-          <span id="selectedDate" class="dock-date tabular" dir="ltr">2026-12-25</span>
+          <div class="day-nav">
+            <button id="prevDay" type="button" class="icon-btn subtle-btn day-step-btn" aria-label="Previous day">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <span id="selectedDate" class="dock-date tabular" dir="ltr">2026-12-26</span>
+            <button id="nextDay" type="button" class="icon-btn subtle-btn day-step-btn" aria-label="Next day">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
           <span id="selectedTag" class="dock-tag" data-text="today">Today</span>
           <span id="hasNoteDot" class="note-indicator" hidden aria-hidden="true"></span>
         </div>
         <div class="dock-top-actions">
           <button id="jumpToday" type="button" class="chip-btn" hidden data-text="jumpToday">Today</button>
           <button id="clearDay" type="button" class="icon-btn subtle-btn" aria-label="Clear day" disabled>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
           </button>
         </div>
       </div>
@@ -125,7 +136,7 @@
 
       <div class="note-row">
         <svg class="note-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-        <input id="noteInput" type="text" maxlength="120" autocomplete="off" spellcheck="true" placeholder="One-line note (optional)…" aria-label="Short note">
+        <textarea id="noteInput" rows="1" maxlength="120" autocomplete="off" spellcheck="true" placeholder="One-line note (optional)…" aria-label="Short note"></textarea>
         <span id="noteCount" class="note-count tabular" dir="ltr">0/120</span>
       </div>
     </section>
@@ -133,20 +144,12 @@
     <nav class="action-strip" aria-label="Tools">
       <button id="openPoster" type="button" class="strip-btn">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-        <span data-text="posterBtn">Poster</span>
-      </button>
-      <button id="shareBtn" type="button" class="strip-btn">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-        <span data-text="shareBtn">Share</span>
-      </button>
-      <button id="openBackup" type="button" class="strip-btn">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span data-text="backupBtn">Backup</span>
+        <span data-text="posterTitle">Export annual poster</span>
       </button>
     </nav>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
     <span id="toastText"></span>
     <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
   </div>
@@ -164,6 +167,11 @@
         <option value="earth" data-text="paletteEarth">Earth (Clay)</option>
         <option value="moss" data-text="paletteMoss">Moss (Forest)</option>
       </select>
+    </div>
+
+    <div class="help-tools">
+      <button id="openBackup" type="button" class="secondary-btn full-btn" data-text="backupTitle">Backup &amp; restore</button>
+      <button id="shareLink" type="button" class="secondary-btn full-btn" data-text="shareLinkBtn">Share app link</button>
     </div>
 
     <div class="help-copy">
@@ -247,6 +255,14 @@
       <button id="downloadPoster" type="button" class="primary-btn" data-text="downloadPng">Download PNG</button>
       <button id="sharePoster" type="button" class="secondary-btn" data-text="sharePoster">Share image</button>
     </div>
+  </dialog>
+
+  <dialog id="notesDialog" aria-labelledby="notesTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="notesTitle">Notes</h2>
+      <button id="closeNotes" type="submit" class="icon-btn subtle-btn" aria-label="Close">×</button>
+    </form>
+    <div id="notesList" class="notes-list"></div>
   </dialog>
 
   <dialog id="backupDialog" aria-labelledby="backupTitle">

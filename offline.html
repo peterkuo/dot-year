@@ -92,7 +92,7 @@ main {
 
 .tabular { font-variant-numeric: tabular-nums; }
 
-button, select, input, #offline {
+button, select, input, textarea, #offline {
   font: inherit;
   color: inherit;
 }
@@ -252,12 +252,17 @@ button:disabled {
   gap: 6px;
   min-width: 0;
   flex-wrap: wrap;
+  order: 2;
+}
+
+.track-strip.has-multiple {
   order: 3;
   width: 100%;
 }
 
 @media (min-width: 780px) {
-  .track-strip { order: 2; width: auto; }
+  .track-strip,
+  .track-strip.has-multiple { order: 2; width: auto; }
 }
 
 .track-tabs {
@@ -308,7 +313,7 @@ button:disabled {
   white-space: nowrap;
   min-width: 6.5ch;
   text-align: end;
-  order: 2;
+  order: 3;
 }
 
 @media (min-width: 780px) {
@@ -466,17 +471,48 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   margin-top: 7px;
   padding-top: 6px;
   border-top: 1px solid var(--line);
   font-size: 0.76rem;
   color: var(--ink-muted);
+  flex-wrap: wrap;
+}
+
+.legend-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+  min-width: 0;
 }
 
 .legend-stat {
   min-height: 1.2em;
   overflow-wrap: anywhere;
+}
+
+.legend-notes-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  margin: -10px -6px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.legend-notes-btn:hover:not(:disabled) {
+  background: var(--bg);
+  border-color: var(--line);
 }
 
 .legend-scale {
@@ -522,15 +558,28 @@ button:disabled {
 .dock-date-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
   flex-wrap: wrap;
 }
 
+.day-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  margin-inline-start: -8px;
+}
+
+.day-step-btn {
+  width: var(--tap-min);
+  height: var(--tap-min);
+}
+
 .dock-date {
-  font-size: 1rem;
+  font-size: 0.98rem;
   font-weight: 600;
   letter-spacing: -0.01em;
+  padding-inline: 2px;
 }
 
 .dock-tag {
@@ -601,12 +650,12 @@ button:disabled {
 
 .note-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 12px;
-  padding-inline: 11px;
+  padding: 2px 11px;
   min-height: 46px;
 }
 
@@ -618,6 +667,7 @@ button:disabled {
 .note-icon {
   color: var(--ink-muted);
   flex-shrink: 0;
+  margin-top: 12px;
 }
 
 #noteInput {
@@ -625,8 +675,12 @@ button:disabled {
   min-width: 0;
   border: 0;
   background: transparent;
-  padding: 10px 0;
+  padding: 9px 0;
   font-size: 0.96rem;
+  line-height: 1.42;
+  resize: none;
+  overflow-y: auto;
+  max-height: 5.2em;
   outline: none;
 }
 
@@ -640,12 +694,13 @@ button:disabled {
   color: var(--ink-muted);
   white-space: nowrap;
   flex-shrink: 0;
+  margin-top: 12px;
 }
 
 /* Action Strip */
 .action-strip {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 8px;
 }
 
@@ -653,18 +708,21 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
   border-color: var(--line);
   background: var(--surface);
   font-size: 0.88rem;
   font-weight: 500;
-  padding: 10px 8px;
+  padding: 10px 12px;
   overflow-wrap: anywhere;
 }
 
-/* Toast */
+/* Toast (R098 Top Layer via popover="manual") */
 .toast {
   position: fixed;
+  margin: 0;
+  border: 0;
+  inset: auto;
   inset-block-end: max(18px, env(safe-area-inset-bottom));
   inset-inline-start: 50%;
   transform: translateX(-50%);
@@ -752,6 +810,61 @@ p { margin: 0.35rem 0 0.7rem; line-height: 1.55; }
 .pref-box select {
   border-color: var(--line);
   min-width: 9rem;
+}
+
+.help-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+/* Notes review dialog */
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notes-empty {
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  padding: 16px 4px;
+  text-align: center;
+}
+
+.note-item {
+  width: 100%;
+  text-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.note-item:hover {
+  border-color: var(--line-strong);
+  background: var(--surface);
+}
+
+.note-item-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.note-item-body {
+  font-size: 0.94rem;
+  line-height: 1.45;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .help-copy p {
@@ -1032,7 +1145,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
       <div class="brand-block">
         <strong id="appTitle" data-text="appName">Dot Year</strong>
         <span class="meta-line" dir="ltr">
-          <small id="version">v001</small>
+          <small id="version">v002</small>
           <small class="beta-tag">· Beta</small>
           <small class="author-tag">by TaiOne</small>
         </span>
@@ -1068,7 +1181,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     <section class="wall-card" aria-label="365-day dot matrix">
       <div id="dotWall" class="dot-wall" role="grid" aria-label="Year dots"></div>
       <div class="wall-legend">
-        <span id="streakLabel" class="legend-stat tabular" dir="ltr"></span>
+        <div class="legend-stats">
+          <span id="streakLabel" class="legend-stat tabular" dir="ltr"></span>
+          <button id="openNotes" type="button" class="legend-notes-btn tabular"></button>
+        </div>
         <div class="legend-scale" aria-hidden="true">
           <span data-text="less">Less</span>
           <i class="swatch s0"></i>
@@ -1085,14 +1201,22 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     <section id="todayDock" class="today-dock" aria-label="Daily entry">
       <div class="dock-top">
         <div class="dock-date-wrap">
-          <span id="selectedDate" class="dock-date tabular" dir="ltr">2026-12-25</span>
+          <div class="day-nav">
+            <button id="prevDay" type="button" class="icon-btn subtle-btn day-step-btn" aria-label="Previous day">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <span id="selectedDate" class="dock-date tabular" dir="ltr">2026-12-26</span>
+            <button id="nextDay" type="button" class="icon-btn subtle-btn day-step-btn" aria-label="Next day">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
           <span id="selectedTag" class="dock-tag" data-text="today">Today</span>
           <span id="hasNoteDot" class="note-indicator" hidden aria-hidden="true"></span>
         </div>
         <div class="dock-top-actions">
           <button id="jumpToday" type="button" class="chip-btn" hidden data-text="jumpToday">Today</button>
           <button id="clearDay" type="button" class="icon-btn subtle-btn" aria-label="Clear day" disabled>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
           </button>
         </div>
       </div>
@@ -1122,7 +1246,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
       <div class="note-row">
         <svg class="note-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-        <input id="noteInput" type="text" maxlength="120" autocomplete="off" spellcheck="true" placeholder="One-line note (optional)…" aria-label="Short note">
+        <textarea id="noteInput" rows="1" maxlength="120" autocomplete="off" spellcheck="true" placeholder="One-line note (optional)…" aria-label="Short note"></textarea>
         <span id="noteCount" class="note-count tabular" dir="ltr">0/120</span>
       </div>
     </section>
@@ -1130,20 +1254,12 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     <nav class="action-strip" aria-label="Tools">
       <button id="openPoster" type="button" class="strip-btn">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-        <span data-text="posterBtn">Poster</span>
-      </button>
-      <button id="shareBtn" type="button" class="strip-btn">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-        <span data-text="shareBtn">Share</span>
-      </button>
-      <button id="openBackup" type="button" class="strip-btn">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span data-text="backupBtn">Backup</span>
+        <span data-text="posterTitle">Export annual poster</span>
       </button>
     </nav>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
     <span id="toastText"></span>
     <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
   </div>
@@ -1161,6 +1277,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
         <option value="earth" data-text="paletteEarth">Earth (Clay)</option>
         <option value="moss" data-text="paletteMoss">Moss (Forest)</option>
       </select>
+    </div>
+
+    <div class="help-tools">
+      <button id="openBackup" type="button" class="secondary-btn full-btn" data-text="backupTitle">Backup &amp; restore</button>
+      <button id="shareLink" type="button" class="secondary-btn full-btn" data-text="shareLinkBtn">Share app link</button>
     </div>
 
     <div class="help-copy">
@@ -1246,6 +1367,14 @@ SOFTWARE.</pre></details>
     </div>
   </dialog>
 
+  <dialog id="notesDialog" aria-labelledby="notesTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="notesTitle">Notes</h2>
+      <button id="closeNotes" type="submit" class="icon-btn subtle-btn" aria-label="Close">×</button>
+    </form>
+    <div id="notesList" class="notes-list"></div>
+  </dialog>
+
   <dialog id="backupDialog" aria-labelledby="backupTitle">
     <form method="dialog" class="dialog-head">
       <h2 id="backupTitle" data-text="backupTitle">Backup &amp; restore</h2>
@@ -1271,7 +1400,7 @@ SOFTWARE.</pre></details>
     </div>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1377,7 +1506,13 @@ const messages = {
     "shareTitle": "Dot Year",
     "shareText": "Dot Year — a quiet offline 365-day dot matrix journal.",
     "posterSubtitle": "365-day dot wall",
-    "posterColophon": "Dot Year · Local-first · by TaiOne"
+    "posterColophon": "Dot Year · Local-first · by TaiOne",
+    "prevDay": "Previous day",
+    "nextDay": "Next day",
+    "notesTitle": "Notes ({year})",
+    "notesEmpty": "No notes written in {year} yet.",
+    "importSkippedToast": "Backup restored ({n} extra tracks skipped)",
+    "shareLinkBtn": "Share app link"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1479,7 +1614,13 @@ const messages = {
     "shareTitle": "一格一記 365 點陣牆",
     "shareText": "一格一記 — 安靜、100% 離線的 365 天點陣微紀錄。",
     "posterSubtitle": "365 點陣牆",
-    "posterColophon": "一格一記 · 本機離線 · by TaiOne"
+    "posterColophon": "一格一記 · 本機離線 · by TaiOne",
+    "prevDay": "前一天",
+    "nextDay": "後一天",
+    "notesTitle": "{year} 年筆記回顧",
+    "notesEmpty": "{year} 年還沒有寫下短筆記。",
+    "importSkippedToast": "已還原備份（略過 {n} 條超出上限的習慣軌）",
+    "shareLinkBtn": "分享網站連結"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1581,7 +1722,13 @@ const messages = {
     "shareTitle": "一格一记 365 点阵墙",
     "shareText": "一格一记 — 安静、100% 离线的 365 天点阵微记录。",
     "posterSubtitle": "365 点阵墙",
-    "posterColophon": "一格一记 · 本机离线 · by TaiOne"
+    "posterColophon": "一格一记 · 本机离线 · by TaiOne",
+    "prevDay": "前一天",
+    "nextDay": "后一天",
+    "notesTitle": "{year} 年笔记回顾",
+    "notesEmpty": "{year} 年还没有写下短笔记。",
+    "importSkippedToast": "已还原备份（跳过 {n} 条超出上限的习惯轨）",
+    "shareLinkBtn": "分享应用链接"
   },
   "ja": {
     "name": "日本語",
@@ -1683,7 +1830,13 @@ const messages = {
     "shareTitle": "ドットイヤー 365",
     "shareText": "ドットイヤー — 静かで完全オフラインの365日ドット記録。",
     "posterSubtitle": "365 ドットウォール",
-    "posterColophon": "ドットイヤー · オフライン · by TaiOne"
+    "posterColophon": "ドットイヤー · オフライン · by TaiOne",
+    "prevDay": "前の日",
+    "nextDay": "次の日",
+    "notesTitle": "{year}年のメモ",
+    "notesEmpty": "{year}年のメモはまだありません。",
+    "importSkippedToast": "復元しました（上限超えの{n}件はスキップ）",
+    "shareLinkBtn": "アプリのリンクを共有"
   },
   "ko": {
     "name": "한국어",
@@ -1785,7 +1938,13 @@ const messages = {
     "shareTitle": "도트 이어 365",
     "shareText": "도트 이어 — 조용한 100% 오프라인 365일 도트 기록.",
     "posterSubtitle": "365 도트 월",
-    "posterColophon": "도트 이어 · 오프라인 · by TaiOne"
+    "posterColophon": "도트 이어 · 오프라인 · by TaiOne",
+    "prevDay": "이전 날",
+    "nextDay": "다음 날",
+    "notesTitle": "{year}년 메모",
+    "notesEmpty": "{year}년에 작성된 메모가 없습니다.",
+    "importSkippedToast": "복원 완료 (최대 개수 초과 트랙 {n}개 건너뜀)",
+    "shareLinkBtn": "앱 링크 공유"
   },
   "es": {
     "name": "Español",
@@ -1887,7 +2046,13 @@ const messages = {
     "shareTitle": "Año de Puntos",
     "shareText": "Año de Puntos — un diario sereno y offline de 365 puntos.",
     "posterSubtitle": "Muro de 365 puntos",
-    "posterColophon": "Año de Puntos · Local · by TaiOne"
+    "posterColophon": "Año de Puntos · Local · by TaiOne",
+    "prevDay": "Día anterior",
+    "nextDay": "Día siguiente",
+    "notesTitle": "Notas ({year})",
+    "notesEmpty": "Aún no hay notas escritas en {year}.",
+    "importSkippedToast": "Copia restaurada ({n} pistas extra omitidas)",
+    "shareLinkBtn": "Compartir enlace de la app"
   },
   "pt": {
     "name": "Português",
@@ -1989,7 +2154,13 @@ const messages = {
     "shareTitle": "Ano em Pontos",
     "shareText": "Ano em Pontos — um diário sereno e offline de 365 pontos.",
     "posterSubtitle": "Mural de 365 pontos",
-    "posterColophon": "Ano em Pontos · Local · by TaiOne"
+    "posterColophon": "Ano em Pontos · Local · by TaiOne",
+    "prevDay": "Dia anterior",
+    "nextDay": "Dia seguinte",
+    "notesTitle": "Notas ({year})",
+    "notesEmpty": "Nenhuma nota escrita em {year} ainda.",
+    "importSkippedToast": "Backup restaurado ({n} trilhas extras ignoradas)",
+    "shareLinkBtn": "Compartilhar link do app"
   },
   "fr": {
     "name": "Français",
@@ -2091,7 +2262,13 @@ const messages = {
     "shareTitle": "Année en Points",
     "shareText": "Année en Points — un journal hors ligne de 365 points.",
     "posterSubtitle": "Mur de 365 points",
-    "posterColophon": "Année en Points · Local · by TaiOne"
+    "posterColophon": "Année en Points · Local · by TaiOne",
+    "prevDay": "Jour précédent",
+    "nextDay": "Jour suivant",
+    "notesTitle": "Notes ({year})",
+    "notesEmpty": "Aucune note écrite en {year} pour le moment.",
+    "importSkippedToast": "Sauvegarde restaurée ({n} pistes en trop ignorées)",
+    "shareLinkBtn": "Partager le lien"
   },
   "de": {
     "name": "Deutsch",
@@ -2193,7 +2370,13 @@ const messages = {
     "shareTitle": "Punktejahr 365",
     "shareText": "Punktejahr — ein ruhiges Offline-365-Tage-Punkteraster.",
     "posterSubtitle": "365-Punkte-Wand",
-    "posterColophon": "Punktejahr · Lokal · by TaiOne"
+    "posterColophon": "Punktejahr · Lokal · by TaiOne",
+    "prevDay": "Vorheriger Tag",
+    "nextDay": "Nächster Tag",
+    "notesTitle": "Notizen ({year})",
+    "notesEmpty": "Noch keine Notizen für {year}.",
+    "importSkippedToast": "Backup wiederhergestellt ({n} zusätzliche Spuren übersprungen)",
+    "shareLinkBtn": "App-Link teilen"
   },
   "it": {
     "name": "Italiano",
@@ -2295,7 +2478,13 @@ const messages = {
     "shareTitle": "Anno a Punti",
     "shareText": "Anno a Punti — diario offline di 365 punti.",
     "posterSubtitle": "Parete di 365 punti",
-    "posterColophon": "Anno a Punti · Locale · by TaiOne"
+    "posterColophon": "Anno a Punti · Locale · by TaiOne",
+    "prevDay": "Giorno precedente",
+    "nextDay": "Giorno successivo",
+    "notesTitle": "Note ({year})",
+    "notesEmpty": "Nessuna nota scritta nel {year}.",
+    "importSkippedToast": "Backup ripristinato ({n} tracce extra saltate)",
+    "shareLinkBtn": "Condividi link app"
   },
   "ru": {
     "name": "Русский",
@@ -2397,7 +2586,13 @@ const messages = {
     "shareTitle": "Год в точках 365",
     "shareText": "Год в точках — тихий офлайн-дневник 365 дней.",
     "posterSubtitle": "Стена 365 точек",
-    "posterColophon": "Год в точках · Локально · by TaiOne"
+    "posterColophon": "Год в точках · Локально · by TaiOne",
+    "prevDay": "Предыдущий день",
+    "nextDay": "Следующий день",
+    "notesTitle": "Заметки ({year})",
+    "notesEmpty": "За {year} год заметок пока нет.",
+    "importSkippedToast": "Восстановлено (пропущено лишних треков: {n})",
+    "shareLinkBtn": "Поделиться ссылкой"
   },
   "tr": {
     "name": "Türkçe",
@@ -2499,7 +2694,13 @@ const messages = {
     "shareTitle": "Nokta Yılı 365",
     "shareText": "Nokta Yılı — sakin ve çevrimdışı 365 günlük nokta günlüğü.",
     "posterSubtitle": "365 nokta duvarı",
-    "posterColophon": "Nokta Yılı · Yerel · by TaiOne"
+    "posterColophon": "Nokta Yılı · Yerel · by TaiOne",
+    "prevDay": "Önceki gün",
+    "nextDay": "Sonraki gün",
+    "notesTitle": "Notlar ({year})",
+    "notesEmpty": "{year} yılında henüz not yazılmadı.",
+    "importSkippedToast": "Yedek geri yüklendi ({n} fazla iz atlandı)",
+    "shareLinkBtn": "Uygulama bağlantısını paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -2601,7 +2802,13 @@ const messages = {
     "shareTitle": "سنة النقاط 365",
     "shareText": "سنة النقاط — يوميات هادئة دون اتصال من 365 نقطة.",
     "posterSubtitle": "جدار 365 نقطة",
-    "posterColophon": "سنة النقاط · محلي · by TaiOne"
+    "posterColophon": "سنة النقاط · محلي · by TaiOne",
+    "prevDay": "اليوم السابق",
+    "nextDay": "اليوم التالي",
+    "notesTitle": "ملاحظات ({year})",
+    "notesEmpty": "لا توجد ملاحظات مكتوبة في {year} بعد.",
+    "importSkippedToast": "تمت الاستعادة (تم تخطي {n} مسارات إضافية)",
+    "shareLinkBtn": "مشاركة رابط التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2703,7 +2910,13 @@ const messages = {
     "shareTitle": "डॉट ईयर 365",
     "shareText": "डॉट ईयर — शांत और ऑफ़लाइन 365 दिन की डॉट डायरी।",
     "posterSubtitle": "365 डॉट वॉल",
-    "posterColophon": "डॉट ईयर · लोकल · by TaiOne"
+    "posterColophon": "डॉट ईयर · लोकल · by TaiOne",
+    "prevDay": "पिछला दिन",
+    "nextDay": "अगला दिन",
+    "notesTitle": "नोट्स ({year})",
+    "notesEmpty": "{year} में अभी कोई नोट नहीं लिखा गया।",
+    "importSkippedToast": "बैकअप बहाल हुआ ({n} अतिरिक्त ट्रैक छोड़े गए)",
+    "shareLinkBtn": "ऐप लिंक साझा करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -2805,7 +3018,13 @@ const messages = {
     "shareTitle": "ডট ইয়ার ৩৬৫",
     "shareText": "ডট ইয়ার — শান্ত ও অফলাইন ৩৬৫ দিনের ডট ডায়েরি।",
     "posterSubtitle": "৩৬৫ ডট ওয়াল",
-    "posterColophon": "ডট ইয়ার · লোকাল · by TaiOne"
+    "posterColophon": "ডট ইয়ার · লোকাল · by TaiOne",
+    "prevDay": "আগের দিন",
+    "nextDay": "পরের দিন",
+    "notesTitle": "নোট ({year})",
+    "notesEmpty": "{year} সালে এখনো কোনো নোট লেখা হয়নি।",
+    "importSkippedToast": "ব্যাকআপ পুনরুদ্ধার হয়েছে ({n}টি অতিরিক্ত ট্র্যাক বাদ দেওয়া হয়েছে)",
+    "shareLinkBtn": "অ্যাপ লিংক শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2907,7 +3126,13 @@ const messages = {
     "shareTitle": "Tahun Titik 365",
     "shareText": "Tahun Titik — jurnal 365 hari luring yang tenang.",
     "posterSubtitle": "Dinding 365 titik",
-    "posterColophon": "Tahun Titik · Lokal · by TaiOne"
+    "posterColophon": "Tahun Titik · Lokal · by TaiOne",
+    "prevDay": "Hari sebelumnya",
+    "nextDay": "Hari berikutnya",
+    "notesTitle": "Catatan ({year})",
+    "notesEmpty": "Belum ada catatan di tahun {year}.",
+    "importSkippedToast": "Cadangan dipulihkan ({n} jalur ekstra dilewati)",
+    "shareLinkBtn": "Bagikan tautan aplikasi"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -3009,7 +3234,13 @@ const messages = {
     "shareTitle": "Năm Chấm 365",
     "shareText": "Năm Chấm — nhật ký 365 chấm yên tĩnh, ngoại tuyến.",
     "posterSubtitle": "Bảng 365 chấm",
-    "posterColophon": "Năm Chấm · Cục bộ · by TaiOne"
+    "posterColophon": "Năm Chấm · Cục bộ · by TaiOne",
+    "prevDay": "Ngày trước",
+    "nextDay": "Ngày sau",
+    "notesTitle": "Ghi chú ({year})",
+    "notesEmpty": "Chưa có ghi chú nào trong năm {year}.",
+    "importSkippedToast": "Đã khôi phục (bỏ qua {n} mục vượt giới hạn)",
+    "shareLinkBtn": "Chia sẻ liên kết ứng dụng"
   },
   "th": {
     "name": "ไทย",
@@ -3111,7 +3342,13 @@ const messages = {
     "shareTitle": "ปีแห่งจุด 365",
     "shareText": "ปีแห่งจุด — บันทึก 365 จุดออฟไลน์ที่สงบเรียบง่าย",
     "posterSubtitle": "ผนัง 365 จุด",
-    "posterColophon": "ปีแห่งจุด · ในเครื่อง · by TaiOne"
+    "posterColophon": "ปีแห่งจุด · ในเครื่อง · by TaiOne",
+    "prevDay": "วันก่อนหน้า",
+    "nextDay": "วันถัดไป",
+    "notesTitle": "บันทึก ({year})",
+    "notesEmpty": "ยังไม่มีบันทึกในปี {year}",
+    "importSkippedToast": "กู้คืนสำเร็จ (ข้าม {n} แทร็กที่เกินกำหนด)",
+    "shareLinkBtn": "แชร์ลิงก์แอป"
   }
 };
 
@@ -3361,7 +3598,17 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     saveData();
   }
 
-  // Toast with optional Undo
+  // Toast with optional Undo (R098 Top Layer via popover="manual")
+  function hideToast() {
+    const toast = el('toast');
+    if (typeof toast.hidePopover === 'function') {
+      try { toast.hidePopover(); } catch {}
+    }
+    toast.hidden = true;
+    undoSnapshot = null;
+    el('toastUndo').hidden = true;
+  }
+
   function showToast(text, onUndo) {
     const toast = el('toast');
     const txt = el('toastText');
@@ -3376,20 +3623,17 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       undoBtn.hidden = true;
     }
     toast.hidden = false;
-    toastTimer = setTimeout(() => {
-      toast.hidden = true;
-      undoSnapshot = null;
-      undoBtn.hidden = true;
-    }, onUndo ? 4800 : 1800);
+    if (typeof toast.showPopover === 'function') {
+      try { toast.showPopover(); } catch {}
+    }
+    toastTimer = setTimeout(hideToast, onUndo ? 4800 : 1800);
   }
 
   el('toastUndo').addEventListener('click', () => {
     if (typeof undoSnapshot === 'function') {
       const fn = undoSnapshot;
-      undoSnapshot = null;
       clearTimeout(toastTimer);
-      el('toast').hidden = true;
-      el('toastUndo').hidden = true;
+      hideToast();
       fn();
     }
   });
@@ -3445,7 +3689,12 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   // Rendering
   function renderTracks() {
     const tabs = el('trackTabs');
+    const strip = tabs.closest('.track-strip');
+    const multiple = data.tracks.length > 1;
+    tabs.hidden = !multiple;
+    if (strip) strip.classList.toggle('has-multiple', multiple);
     tabs.replaceChildren();
+    if (!multiple) return;
     data.tracks.forEach((track, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -3540,16 +3789,30 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   function renderStats() {
     const stats = computeYearStats(activeTrack().id, viewYear);
+    const todayYear = Number(today.slice(0, 4));
     el('yearLabel').textContent = String(viewYear);
     el('statsSummary').textContent = fmt(tr('loggedFmt'), { logged: stats.logged, total: stats.total });
-    const parts = [fmt(tr('streakFmt'), { n: stats.streak }), fmt(tr('longestFmt'), { n: stats.longest })];
-    if (stats.notes > 0) parts.push(fmt(tr('notesCountFmt'), { n: stats.notes }));
+    const parts = viewYear === todayYear
+      ? [fmt(tr('streakFmt'), { n: stats.streak }), fmt(tr('longestFmt'), { n: stats.longest })]
+      : [fmt(tr('longestFmt'), { n: stats.longest })];
     el('streakLabel').textContent = parts.join(' · ');
+    const notesBtn = el('openNotes');
+    const notesText = fmt(tr('notesCountFmt'), { n: stats.notes });
+    notesBtn.textContent = stats.notes > 0 ? `${notesText} ↗` : notesText;
+    notesBtn.setAttribute('aria-label', fmt(tr('notesTitle'), { year: viewYear }));
+  }
+
+  function autoResizeNote() {
+    const input = el('noteInput');
+    input.style.height = 'auto';
+    input.style.height = `${Math.min(input.scrollHeight, 84)}px`;
   }
 
   function renderDock() {
     const entry = getEntry(activeTrack().id, selectedDate);
     el('selectedDate').textContent = selectedDate;
+    el('prevDay').disabled = selectedDate <= '1970-01-01';
+    el('nextDay').disabled = selectedDate >= '2100-12-31';
     const tag = el('selectedTag');
     if (selectedDate === today) {
       tag.textContent = tr('today');
@@ -3577,6 +3840,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       noteDirty = false;
     }
     el('noteCount').textContent = `${input.value.length}/${MAX_NOTE_LEN}`;
+    autoResizeNote();
   }
 
   function renderAll() {
@@ -3604,59 +3868,39 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     renderDock();
   }
 
-  // Intensity buttons (1–5)
-  ['level1', 'level2', 'level3', 'level4', 'level5'].forEach((id, idx) => {
-    const lv = idx + 1;
-    el(id).addEventListener('click', () => {
-      const track = activeTrack();
-      const prev = getEntry(track.id, selectedDate);
-      const nextLevel = prev.level === lv ? 0 : lv;
-      setEntry(track.id, selectedDate, nextLevel, prev.note);
-      updateDotCell(selectedDate);
-      renderStats();
-      renderDock();
-    });
-  });
-
-  // Note input (auto-save, zero lag)
-  const noteInput = el('noteInput');
-  noteInput.addEventListener('input', () => {
-    noteDirty = true;
+  function toggleLevel(lv) {
     const track = activeTrack();
     const prev = getEntry(track.id, selectedDate);
-    const val = noteInput.value.slice(0, MAX_NOTE_LEN);
-    el('noteCount').textContent = `${val.length}/${MAX_NOTE_LEN}`;
-    setEntry(track.id, selectedDate, prev.level, val);
+    const nextLevel = prev.level === lv ? 0 : lv;
+    setEntry(track.id, selectedDate, nextLevel, prev.note);
     updateDotCell(selectedDate);
     renderStats();
-    el('clearDay').disabled = !(prev.level > 0 || val.trim().length > 0);
-    el('hasNoteDot').hidden = !val.trim();
-  });
-  noteInput.addEventListener('blur', () => { noteDirty = false; });
-  noteInput.addEventListener('keydown', event => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      noteInput.blur();
+    renderDock();
+  }
+
+  function stepSelectedDay(delta) {
+    const next = addDays(selectedDate, delta);
+    if (validDateKey(next)) selectDate(next);
+  }
+
+  function switchViewYear(nextYear) {
+    if (nextYear < 1970 || nextYear > 2100 || nextYear === viewYear) return;
+    viewYear = nextYear;
+    const todayYear = Number(today.slice(0, 4));
+    if (nextYear === todayYear) {
+      selectedDate = today;
+    } else {
+      const [, m, d] = selectedDate.split('-').map(Number);
+      const clampedDay = Math.min(d, daysInMonth(nextYear, m));
+      selectedDate = formatDate(nextYear, m, clampedDay);
     }
-  });
-
-  // Year navigation
-  el('prevYear').addEventListener('click', () => {
-    if (viewYear <= 1970) return;
-    viewYear--;
+    if (document.activeElement === el('noteInput')) el('noteInput').blur();
     renderDotWall();
     renderStats();
-  });
-  el('nextYear').addEventListener('click', () => {
-    if (viewYear >= 2100) return;
-    viewYear++;
-    renderDotWall();
-    renderStats();
-  });
-  el('jumpToday').addEventListener('click', () => selectDate(today));
+    renderDock();
+  }
 
-  // Clear day with Undo
-  el('clearDay').addEventListener('click', () => {
+  function clearSelectedDay() {
     const trackId = activeTrack().id;
     const prev = getEntry(trackId, selectedDate);
     if (!(prev.level > 0 || (prev.note && prev.note.trim()))) return;
@@ -3673,6 +3917,95 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       renderStats();
       renderDock();
     });
+  }
+
+  // Intensity buttons (1–5)
+  ['level1', 'level2', 'level3', 'level4', 'level5'].forEach((id, idx) => {
+    const lv = idx + 1;
+    el(id).addEventListener('click', () => toggleLevel(lv));
+  });
+
+  // Note input (auto-save, zero lag, auto-expanding textarea)
+  const noteInput = el('noteInput');
+  noteInput.addEventListener('input', () => {
+    noteDirty = true;
+    const track = activeTrack();
+    const prev = getEntry(track.id, selectedDate);
+    const val = noteInput.value.replace(/[\r\n]+/g, ' ').slice(0, MAX_NOTE_LEN);
+    if (noteInput.value !== val) noteInput.value = val;
+    el('noteCount').textContent = `${val.length}/${MAX_NOTE_LEN}`;
+    autoResizeNote();
+    setEntry(track.id, selectedDate, prev.level, val);
+    updateDotCell(selectedDate);
+    renderStats();
+    el('clearDay').disabled = !(prev.level > 0 || val.trim().length > 0);
+    el('hasNoteDot').hidden = !val.trim();
+  });
+  noteInput.addEventListener('blur', () => { noteDirty = false; });
+  noteInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      noteInput.blur();
+    }
+  });
+
+  // Year & day navigation
+  el('prevYear').addEventListener('click', () => switchViewYear(viewYear - 1));
+  el('nextYear').addEventListener('click', () => switchViewYear(viewYear + 1));
+  el('prevDay').addEventListener('click', () => stepSelectedDay(-1));
+  el('nextDay').addEventListener('click', () => stepSelectedDay(1));
+  el('jumpToday').addEventListener('click', () => selectDate(today));
+
+  // Clear day with Undo
+  el('clearDay').addEventListener('click', clearSelectedDay);
+
+  // Notes review dialog (year timeline for active track)
+  function renderNotesDialog() {
+    el('notesTitle').textContent = fmt(tr('notesTitle'), { year: viewYear });
+    const list = el('notesList');
+    list.replaceChildren();
+    const map = data.entries[activeTrack().id] || {};
+    const prefix = `${viewYear}-`;
+    const items = Object.entries(map)
+      .filter(([key, val]) => key.startsWith(prefix) && val?.note && val.note.trim().length > 0)
+      .sort(([a], [b]) => (a < b ? 1 : -1));
+
+    if (!items.length) {
+      const empty = document.createElement('p');
+      empty.className = 'notes-empty';
+      empty.textContent = fmt(tr('notesEmpty'), { year: viewYear });
+      list.append(empty);
+      return;
+    }
+
+    for (const [dateKey, entry] of items) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'note-item';
+      const head = document.createElement('span');
+      head.className = 'note-item-head tabular';
+      const dot = document.createElement('i');
+      dot.className = `swatch s${entry.level || 0}`;
+      dot.setAttribute('aria-hidden', 'true');
+      const dateSpan = document.createElement('span');
+      dateSpan.dir = 'ltr';
+      dateSpan.textContent = dateKey;
+      head.append(dot, dateSpan);
+      const body = document.createElement('span');
+      body.className = 'note-item-body';
+      body.textContent = entry.note.trim();
+      btn.append(head, body);
+      btn.addEventListener('click', () => {
+        el('notesDialog').close();
+        selectDate(dateKey);
+      });
+      list.append(btn);
+    }
+  }
+
+  el('openNotes').addEventListener('click', () => {
+    renderNotesDialog();
+    el('notesDialog').showModal();
   });
 
   // Tracks dialog (1–3 tracks)
@@ -3791,13 +4124,17 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     ctx.fillText(`${tr('appName')} · ${trackName}`, innerX, pad + (layout === 'landscape' ? 138 : 152));
 
     if (showStats) {
+      const todayYear = Number(today.slice(0, 4));
+      const subStat = viewYear === todayYear
+        ? `${fmt(tr('streakFmt'), { n: stats.streak })} · ${fmt(tr('longestFmt'), { n: stats.longest })}`
+        : fmt(tr('longestFmt'), { n: stats.longest });
       ctx.textAlign = 'right';
       ctx.fillStyle = pal.ink;
       ctx.font = '600 30px system-ui, -apple-system, sans-serif';
       ctx.fillText(`${stats.logged} / ${stats.total}`, W - innerX, pad + 72);
       ctx.fillStyle = pal.muted;
       ctx.font = '400 22px system-ui, -apple-system, sans-serif';
-      ctx.fillText(fmt(tr('longestFmt'), { n: stats.longest }), W - innerX, pad + 114);
+      ctx.fillText(subStat, W - innerX, pad + 114);
       ctx.textAlign = 'left';
     }
 
@@ -3817,7 +4154,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
     if (layout === 'landscape') {
       // 12 rows x 31 columns
-      const labelW = 68;
+      const labelW = 118;
       const availW = innerW - labelW;
       const stepX = availW / 31;
       const stepY = gridH / 12;
@@ -3828,7 +4165,11 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       for (let m = 1; m <= 12; m++) {
         const cy = gridTop + stepY * (m - 0.5);
         ctx.fillStyle = pal.muted;
-        ctx.fillText(pad2(m), innerX, cy);
+        let mLabel = pad2(m);
+        try {
+          mLabel = `${pad2(m)}  ${new Intl.DateTimeFormat(currentLang(), { month: 'short' }).format(new Date(viewYear, m - 1, 1))}`;
+        } catch {}
+        ctx.fillText(mLabel, innerX, cy);
         const dim = daysInMonth(viewYear, m);
         for (let d = 1; d <= dim; d++) {
           const cx = innerX + labelW + stepX * (d - 0.5);
@@ -3979,7 +4320,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       showToast(tr('copyFailed'));
     }
   }
-  el('shareBtn').addEventListener('click', () => { shareAppLink().catch(() => {}); });
+  el('shareLink').addEventListener('click', () => { shareAppLink().catch(() => {}); });
 
   // Backup & Restore JSON
   function updateBackupSummary() {
@@ -3994,6 +4335,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   el('openBackup').addEventListener('click', () => {
+    if (el('helpDialog').open) el('helpDialog').close();
     resetImportUI();
     clearAllArmed = false;
     clearTimeout(clearAllTimer);
@@ -4058,6 +4400,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   el('confirmImportMerge').addEventListener('click', () => {
     if (!pendingImport) return;
     const backup = cloneData(data);
+    let skippedTracks = 0;
     for (const incomingTrack of pendingImport.data.tracks) {
       let existing = data.tracks.find(t => t.id === incomingTrack.id);
       if (!existing && data.tracks.length < MAX_TRACKS) {
@@ -4065,7 +4408,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         data.tracks.push(existing);
         data.entries[existing.id] = {};
       }
-      if (!existing) existing = data.tracks[0];
+      if (!existing) {
+        skippedTracks++;
+        continue;
+      }
       if (!data.entries[existing.id]) data.entries[existing.id] = {};
       const srcMap = pendingImport.data.entries[incomingTrack.id] || {};
       for (const [dateKey, entry] of Object.entries(srcMap)) {
@@ -4085,7 +4431,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     updateBackupSummary();
     renderAll();
     el('backupDialog').close();
-    showToast(tr('importDone'), () => {
+    const toastMsg = skippedTracks > 0
+      ? fmt(tr('importSkippedToast'), { n: skippedTracks })
+      : tr('importDone');
+    showToast(toastMsg, () => {
       data = backup;
       saveData();
       renderAll();
@@ -4125,12 +4474,27 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   el('help').addEventListener('click', () => el('helpDialog').showModal());
   el('paletteSelect').addEventListener('change', () => applyPalette(el('paletteSelect').value));
 
-  // Keyboard shortcut: ? opens help when not typing in input
+  // Keyboard shortcuts (when not typing in input and no modal open)
   document.addEventListener('keydown', event => {
     const tag = event.target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      if (!el('helpDialog').open) el('helpDialog').showModal();
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === '?') {
+      if (!document.querySelector('dialog[open]')) el('helpDialog').showModal();
+      return;
+    }
+    if (document.querySelector('dialog[open]')) return;
+    if (/^[1-5]$/.test(event.key)) {
+      event.preventDefault();
+      toggleLevel(Number(event.key));
+    } else if (event.key === '0' || event.key === 'Backspace' || event.key === 'Delete') {
+      event.preventDefault();
+      clearSelectedDay();
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      const rtl = document.documentElement.dir === 'rtl';
+      const delta = event.key === 'ArrowLeft' ? (rtl ? 1 : -1) : (rtl ? -1 : 1);
+      stepSelectedDay(delta);
     }
   });
 
@@ -4144,9 +4508,11 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     language.options[0].textContent = t.auto;
     language.value = choice || 'auto';
     for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
-    for (const id of ['closeTracks', 'closePoster', 'closeBackup']) el(id).setAttribute('aria-label', t.close);
+    for (const id of ['closeTracks', 'closePoster', 'closeBackup', 'closeNotes']) el(id).setAttribute('aria-label', t.close);
     el('prevYear').setAttribute('aria-label', t.prevYear);
     el('nextYear').setAttribute('aria-label', t.nextYear);
+    el('prevDay').setAttribute('aria-label', t.prevDay);
+    el('nextDay').setAttribute('aria-label', t.nextDay);
     el('clearDay').setAttribute('aria-label', t.clearDay);
     el('manageTracks').setAttribute('aria-label', t.tracksBtn);
     noteInput.placeholder = t.notePlaceholder;
@@ -4164,6 +4530,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     if (clearAllArmed) el('clearAllData').textContent = t.clearAllConfirm;
     renderAll();
     if (el('posterDialog').open) renderPoster();
+    if (el('notesDialog').open) renderNotesDialog();
   }
 
   language.addEventListener('change', () => {

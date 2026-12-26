@@ -4,7 +4,7 @@
 
 A calm, 100% offline 365-day dot matrix journal for phones, tablets, and desktop browsers. Tap one intensity dot (`1–5`) in 3 seconds, optionally add a short one-line note, track 1–3 quiet habits in parallel, back up locally as JSON, and export a clean annual PNG poster.
 
-> Status: **`v001 · Beta`** (working first release ready for daily use; awaiting final real-device polish before removing the Beta label).
+> Status: **`v002 · Beta`** (working release ready for daily use; awaiting final real-device polish before removing the Beta label).
 
 ## Key Features
 

@@ -225,7 +225,17 @@
     saveData();
   }
 
-  // Toast with optional Undo
+  // Toast with optional Undo (R098 Top Layer via popover="manual")
+  function hideToast() {
+    const toast = el('toast');
+    if (typeof toast.hidePopover === 'function') {
+      try { toast.hidePopover(); } catch {}
+    }
+    toast.hidden = true;
+    undoSnapshot = null;
+    el('toastUndo').hidden = true;
+  }
+
   function showToast(text, onUndo) {
     const toast = el('toast');
     const txt = el('toastText');
@@ -240,20 +250,17 @@
       undoBtn.hidden = true;
     }
     toast.hidden = false;
-    toastTimer = setTimeout(() => {
-      toast.hidden = true;
-      undoSnapshot = null;
-      undoBtn.hidden = true;
-    }, onUndo ? 4800 : 1800);
+    if (typeof toast.showPopover === 'function') {
+      try { toast.showPopover(); } catch {}
+    }
+    toastTimer = setTimeout(hideToast, onUndo ? 4800 : 1800);
   }
 
   el('toastUndo').addEventListener('click', () => {
     if (typeof undoSnapshot === 'function') {
       const fn = undoSnapshot;
-      undoSnapshot = null;
       clearTimeout(toastTimer);
-      el('toast').hidden = true;
-      el('toastUndo').hidden = true;
+      hideToast();
       fn();
     }
   });
@@ -309,7 +316,12 @@
   // Rendering
   function renderTracks() {
     const tabs = el('trackTabs');
+    const strip = tabs.closest('.track-strip');
+    const multiple = data.tracks.length > 1;
+    tabs.hidden = !multiple;
+    if (strip) strip.classList.toggle('has-multiple', multiple);
     tabs.replaceChildren();
+    if (!multiple) return;
     data.tracks.forEach((track, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -404,16 +416,30 @@
 
   function renderStats() {
     const stats = computeYearStats(activeTrack().id, viewYear);
+    const todayYear = Number(today.slice(0, 4));
     el('yearLabel').textContent = String(viewYear);
     el('statsSummary').textContent = fmt(tr('loggedFmt'), { logged: stats.logged, total: stats.total });
-    const parts = [fmt(tr('streakFmt'), { n: stats.streak }), fmt(tr('longestFmt'), { n: stats.longest })];
-    if (stats.notes > 0) parts.push(fmt(tr('notesCountFmt'), { n: stats.notes }));
+    const parts = viewYear === todayYear
+      ? [fmt(tr('streakFmt'), { n: stats.streak }), fmt(tr('longestFmt'), { n: stats.longest })]
+      : [fmt(tr('longestFmt'), { n: stats.longest })];
     el('streakLabel').textContent = parts.join(' · ');
+    const notesBtn = el('openNotes');
+    const notesText = fmt(tr('notesCountFmt'), { n: stats.notes });
+    notesBtn.textContent = stats.notes > 0 ? `${notesText} ↗` : notesText;
+    notesBtn.setAttribute('aria-label', fmt(tr('notesTitle'), { year: viewYear }));
+  }
+
+  function autoResizeNote() {
+    const input = el('noteInput');
+    input.style.height = 'auto';
+    input.style.height = `${Math.min(input.scrollHeight, 84)}px`;
   }
 
   function renderDock() {
     const entry = getEntry(activeTrack().id, selectedDate);
     el('selectedDate').textContent = selectedDate;
+    el('prevDay').disabled = selectedDate <= '1970-01-01';
+    el('nextDay').disabled = selectedDate >= '2100-12-31';
     const tag = el('selectedTag');
     if (selectedDate === today) {
       tag.textContent = tr('today');
@@ -441,6 +467,7 @@
       noteDirty = false;
     }
     el('noteCount').textContent = `${input.value.length}/${MAX_NOTE_LEN}`;
+    autoResizeNote();
   }
 
   function renderAll() {
@@ -468,59 +495,39 @@
     renderDock();
   }
 
-  // Intensity buttons (1–5)
-  ['level1', 'level2', 'level3', 'level4', 'level5'].forEach((id, idx) => {
-    const lv = idx + 1;
-    el(id).addEventListener('click', () => {
-      const track = activeTrack();
-      const prev = getEntry(track.id, selectedDate);
-      const nextLevel = prev.level === lv ? 0 : lv;
-      setEntry(track.id, selectedDate, nextLevel, prev.note);
-      updateDotCell(selectedDate);
-      renderStats();
-      renderDock();
-    });
-  });
-
-  // Note input (auto-save, zero lag)
-  const noteInput = el('noteInput');
-  noteInput.addEventListener('input', () => {
-    noteDirty = true;
+  function toggleLevel(lv) {
     const track = activeTrack();
     const prev = getEntry(track.id, selectedDate);
-    const val = noteInput.value.slice(0, MAX_NOTE_LEN);
-    el('noteCount').textContent = `${val.length}/${MAX_NOTE_LEN}`;
-    setEntry(track.id, selectedDate, prev.level, val);
+    const nextLevel = prev.level === lv ? 0 : lv;
+    setEntry(track.id, selectedDate, nextLevel, prev.note);
     updateDotCell(selectedDate);
     renderStats();
-    el('clearDay').disabled = !(prev.level > 0 || val.trim().length > 0);
-    el('hasNoteDot').hidden = !val.trim();
-  });
-  noteInput.addEventListener('blur', () => { noteDirty = false; });
-  noteInput.addEventListener('keydown', event => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      noteInput.blur();
+    renderDock();
+  }
+
+  function stepSelectedDay(delta) {
+    const next = addDays(selectedDate, delta);
+    if (validDateKey(next)) selectDate(next);
+  }
+
+  function switchViewYear(nextYear) {
+    if (nextYear < 1970 || nextYear > 2100 || nextYear === viewYear) return;
+    viewYear = nextYear;
+    const todayYear = Number(today.slice(0, 4));
+    if (nextYear === todayYear) {
+      selectedDate = today;
+    } else {
+      const [, m, d] = selectedDate.split('-').map(Number);
+      const clampedDay = Math.min(d, daysInMonth(nextYear, m));
+      selectedDate = formatDate(nextYear, m, clampedDay);
     }
-  });
-
-  // Year navigation
-  el('prevYear').addEventListener('click', () => {
-    if (viewYear <= 1970) return;
-    viewYear--;
+    if (document.activeElement === el('noteInput')) el('noteInput').blur();
     renderDotWall();
     renderStats();
-  });
-  el('nextYear').addEventListener('click', () => {
-    if (viewYear >= 2100) return;
-    viewYear++;
-    renderDotWall();
-    renderStats();
-  });
-  el('jumpToday').addEventListener('click', () => selectDate(today));
+    renderDock();
+  }
 
-  // Clear day with Undo
-  el('clearDay').addEventListener('click', () => {
+  function clearSelectedDay() {
     const trackId = activeTrack().id;
     const prev = getEntry(trackId, selectedDate);
     if (!(prev.level > 0 || (prev.note && prev.note.trim()))) return;
@@ -537,6 +544,95 @@
       renderStats();
       renderDock();
     });
+  }
+
+  // Intensity buttons (1–5)
+  ['level1', 'level2', 'level3', 'level4', 'level5'].forEach((id, idx) => {
+    const lv = idx + 1;
+    el(id).addEventListener('click', () => toggleLevel(lv));
+  });
+
+  // Note input (auto-save, zero lag, auto-expanding textarea)
+  const noteInput = el('noteInput');
+  noteInput.addEventListener('input', () => {
+    noteDirty = true;
+    const track = activeTrack();
+    const prev = getEntry(track.id, selectedDate);
+    const val = noteInput.value.replace(/[\r\n]+/g, ' ').slice(0, MAX_NOTE_LEN);
+    if (noteInput.value !== val) noteInput.value = val;
+    el('noteCount').textContent = `${val.length}/${MAX_NOTE_LEN}`;
+    autoResizeNote();
+    setEntry(track.id, selectedDate, prev.level, val);
+    updateDotCell(selectedDate);
+    renderStats();
+    el('clearDay').disabled = !(prev.level > 0 || val.trim().length > 0);
+    el('hasNoteDot').hidden = !val.trim();
+  });
+  noteInput.addEventListener('blur', () => { noteDirty = false; });
+  noteInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      noteInput.blur();
+    }
+  });
+
+  // Year & day navigation
+  el('prevYear').addEventListener('click', () => switchViewYear(viewYear - 1));
+  el('nextYear').addEventListener('click', () => switchViewYear(viewYear + 1));
+  el('prevDay').addEventListener('click', () => stepSelectedDay(-1));
+  el('nextDay').addEventListener('click', () => stepSelectedDay(1));
+  el('jumpToday').addEventListener('click', () => selectDate(today));
+
+  // Clear day with Undo
+  el('clearDay').addEventListener('click', clearSelectedDay);
+
+  // Notes review dialog (year timeline for active track)
+  function renderNotesDialog() {
+    el('notesTitle').textContent = fmt(tr('notesTitle'), { year: viewYear });
+    const list = el('notesList');
+    list.replaceChildren();
+    const map = data.entries[activeTrack().id] || {};
+    const prefix = `${viewYear}-`;
+    const items = Object.entries(map)
+      .filter(([key, val]) => key.startsWith(prefix) && val?.note && val.note.trim().length > 0)
+      .sort(([a], [b]) => (a < b ? 1 : -1));
+
+    if (!items.length) {
+      const empty = document.createElement('p');
+      empty.className = 'notes-empty';
+      empty.textContent = fmt(tr('notesEmpty'), { year: viewYear });
+      list.append(empty);
+      return;
+    }
+
+    for (const [dateKey, entry] of items) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'note-item';
+      const head = document.createElement('span');
+      head.className = 'note-item-head tabular';
+      const dot = document.createElement('i');
+      dot.className = `swatch s${entry.level || 0}`;
+      dot.setAttribute('aria-hidden', 'true');
+      const dateSpan = document.createElement('span');
+      dateSpan.dir = 'ltr';
+      dateSpan.textContent = dateKey;
+      head.append(dot, dateSpan);
+      const body = document.createElement('span');
+      body.className = 'note-item-body';
+      body.textContent = entry.note.trim();
+      btn.append(head, body);
+      btn.addEventListener('click', () => {
+        el('notesDialog').close();
+        selectDate(dateKey);
+      });
+      list.append(btn);
+    }
+  }
+
+  el('openNotes').addEventListener('click', () => {
+    renderNotesDialog();
+    el('notesDialog').showModal();
   });
 
   // Tracks dialog (1–3 tracks)
@@ -655,13 +751,17 @@
     ctx.fillText(`${tr('appName')} · ${trackName}`, innerX, pad + (layout === 'landscape' ? 138 : 152));
 
     if (showStats) {
+      const todayYear = Number(today.slice(0, 4));
+      const subStat = viewYear === todayYear
+        ? `${fmt(tr('streakFmt'), { n: stats.streak })} · ${fmt(tr('longestFmt'), { n: stats.longest })}`
+        : fmt(tr('longestFmt'), { n: stats.longest });
       ctx.textAlign = 'right';
       ctx.fillStyle = pal.ink;
       ctx.font = '600 30px system-ui, -apple-system, sans-serif';
       ctx.fillText(`${stats.logged} / ${stats.total}`, W - innerX, pad + 72);
       ctx.fillStyle = pal.muted;
       ctx.font = '400 22px system-ui, -apple-system, sans-serif';
-      ctx.fillText(fmt(tr('longestFmt'), { n: stats.longest }), W - innerX, pad + 114);
+      ctx.fillText(subStat, W - innerX, pad + 114);
       ctx.textAlign = 'left';
     }
 
@@ -681,7 +781,7 @@
 
     if (layout === 'landscape') {
       // 12 rows x 31 columns
-      const labelW = 68;
+      const labelW = 118;
       const availW = innerW - labelW;
       const stepX = availW / 31;
       const stepY = gridH / 12;
@@ -692,7 +792,11 @@
       for (let m = 1; m <= 12; m++) {
         const cy = gridTop + stepY * (m - 0.5);
         ctx.fillStyle = pal.muted;
-        ctx.fillText(pad2(m), innerX, cy);
+        let mLabel = pad2(m);
+        try {
+          mLabel = `${pad2(m)}  ${new Intl.DateTimeFormat(currentLang(), { month: 'short' }).format(new Date(viewYear, m - 1, 1))}`;
+        } catch {}
+        ctx.fillText(mLabel, innerX, cy);
         const dim = daysInMonth(viewYear, m);
         for (let d = 1; d <= dim; d++) {
           const cx = innerX + labelW + stepX * (d - 0.5);
@@ -843,7 +947,7 @@
       showToast(tr('copyFailed'));
     }
   }
-  el('shareBtn').addEventListener('click', () => { shareAppLink().catch(() => {}); });
+  el('shareLink').addEventListener('click', () => { shareAppLink().catch(() => {}); });
 
   // Backup & Restore JSON
   function updateBackupSummary() {
@@ -858,6 +962,7 @@
   }
 
   el('openBackup').addEventListener('click', () => {
+    if (el('helpDialog').open) el('helpDialog').close();
     resetImportUI();
     clearAllArmed = false;
     clearTimeout(clearAllTimer);
@@ -922,6 +1027,7 @@
   el('confirmImportMerge').addEventListener('click', () => {
     if (!pendingImport) return;
     const backup = cloneData(data);
+    let skippedTracks = 0;
     for (const incomingTrack of pendingImport.data.tracks) {
       let existing = data.tracks.find(t => t.id === incomingTrack.id);
       if (!existing && data.tracks.length < MAX_TRACKS) {
@@ -929,7 +1035,10 @@
         data.tracks.push(existing);
         data.entries[existing.id] = {};
       }
-      if (!existing) existing = data.tracks[0];
+      if (!existing) {
+        skippedTracks++;
+        continue;
+      }
       if (!data.entries[existing.id]) data.entries[existing.id] = {};
       const srcMap = pendingImport.data.entries[incomingTrack.id] || {};
       for (const [dateKey, entry] of Object.entries(srcMap)) {
@@ -949,7 +1058,10 @@
     updateBackupSummary();
     renderAll();
     el('backupDialog').close();
-    showToast(tr('importDone'), () => {
+    const toastMsg = skippedTracks > 0
+      ? fmt(tr('importSkippedToast'), { n: skippedTracks })
+      : tr('importDone');
+    showToast(toastMsg, () => {
       data = backup;
       saveData();
       renderAll();
@@ -989,12 +1101,27 @@
   el('help').addEventListener('click', () => el('helpDialog').showModal());
   el('paletteSelect').addEventListener('change', () => applyPalette(el('paletteSelect').value));
 
-  // Keyboard shortcut: ? opens help when not typing in input
+  // Keyboard shortcuts (when not typing in input and no modal open)
   document.addEventListener('keydown', event => {
     const tag = event.target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      if (!el('helpDialog').open) el('helpDialog').showModal();
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === '?') {
+      if (!document.querySelector('dialog[open]')) el('helpDialog').showModal();
+      return;
+    }
+    if (document.querySelector('dialog[open]')) return;
+    if (/^[1-5]$/.test(event.key)) {
+      event.preventDefault();
+      toggleLevel(Number(event.key));
+    } else if (event.key === '0' || event.key === 'Backspace' || event.key === 'Delete') {
+      event.preventDefault();
+      clearSelectedDay();
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      const rtl = document.documentElement.dir === 'rtl';
+      const delta = event.key === 'ArrowLeft' ? (rtl ? 1 : -1) : (rtl ? -1 : 1);
+      stepSelectedDay(delta);
     }
   });
 
@@ -1008,9 +1135,11 @@
     language.options[0].textContent = t.auto;
     language.value = choice || 'auto';
     for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
-    for (const id of ['closeTracks', 'closePoster', 'closeBackup']) el(id).setAttribute('aria-label', t.close);
+    for (const id of ['closeTracks', 'closePoster', 'closeBackup', 'closeNotes']) el(id).setAttribute('aria-label', t.close);
     el('prevYear').setAttribute('aria-label', t.prevYear);
     el('nextYear').setAttribute('aria-label', t.nextYear);
+    el('prevDay').setAttribute('aria-label', t.prevDay);
+    el('nextDay').setAttribute('aria-label', t.nextDay);
     el('clearDay').setAttribute('aria-label', t.clearDay);
     el('manageTracks').setAttribute('aria-label', t.tracksBtn);
     noteInput.placeholder = t.notePlaceholder;
@@ -1028,6 +1157,7 @@
     if (clearAllArmed) el('clearAllData').textContent = t.clearAllConfirm;
     renderAll();
     if (el('posterDialog').open) renderPoster();
+    if (el('notesDialog').open) renderNotesDialog();
   }
 
   language.addEventListener('change', () => {

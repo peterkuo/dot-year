@@ -6,8 +6,8 @@
 - **適用裝置**：全裝置（偏行動單手操作，兼顧桌面 12×31 條列建築感檢視與鍵盤 `?` / `Ctrl+S` / `⌘S`）。
 
 ## 已確認設計決策與例外
-- **發表標記**：`v001 · Beta`（`version.js` 嚴格為 `v001`，`· Beta` 顯示於頁首純文字署名列 `v001 · Beta by TaiOne`）。
-- **R053 分享鍵歸類**：屬「可匯出成果（年度海報）之微紀錄工具」，故於主頁下方工具列並列「海報 / 分享 / 備份」三顆低調按鈕，並於海報彈窗提供「分享圖片」；所有分享連結與海報皆**零私人筆記**。
+- **發表標記**：`v002 · Beta`（`version.js` 嚴格為 `v002`，`· Beta` 顯示於頁首純文字署名列 `v002 · Beta by TaiOne`）。
+- **R053 分享鍵歸類**：屬「可匯出成果（年度海報）之微紀錄工具」，v002 精簡主頁底部工具列為單一重點輸出「年度海報」（內含下載 PNG 與分享圖片），低頻「備份與還原」及純連結分享收進「？」設定抽屜；所有分享連結與海報皆**零私人筆記**。
 - **色彩預設**：預設水墨灰階（`sumi`），可於「？」偏好設定切換大地陶土（`earth`）或苔林靜森（`moss`）。
 - **語系**：首版一次補齊 18 語系（`locales.js` 與 `tools/directory-names.json` 同步），預設依瀏覽器主語言自動偵測、不支援則回退英文。
 
@@ -39,7 +39,19 @@
 - **目錄佇列**：已透過 `publish-app.mjs dot-year --publish --queue` 投遞 `webApps` 公關批次佇列（`directory_queue` id `6`），並登記 Local 測試清單。
 - **線上 HTTP 查核備註**：受本機對 `peterkuo.github.io:443` 連線逾時（15s timeout）限制，本次僅透過 GitHub Deployments API 確認 `built` / `success`，未在本機完成 live HTTP 200／畫面實測；請另以手機／瀏覽器開啟正式網址複核。
 
-## 驗收摘要（2026-12-25，模擬／本機環境）
+## 驗收摘要（2026-12-26，v002 REVIEW.md 修繕）
+- **本次修繕摘要（對齊 `docs/REVIEW.md` Top 3 與關鍵 Bug）**：
+  1. 修復跨年切換狀態脫鉤 Bug（`#prevYear`/`#nextYear` 同步更新 `selectedDate` 並重繪 `#todayDock`，閏年 2/29 自動夾限至 2/28）；於 `#todayDock` 日期兩側新增 44px `‹`/`›` 切日微調鈕，將 `#clearDay` 換成橡皮擦 SVG，並補齊桌機鍵盤快捷鍵（`1`–`5`、`0`/`Backspace`/`Delete`、`←`/`→`）。
+  2. 瘦身底部工具列與統一分享動線：移除主頁空網址 `#shareBtn`，將低頻 `#openBackup` 與 `#shareLink` 收進 `#helpDialog`，底部聚焦於單一「年度海報」主軸；單軌模式隱藏多餘 `#trackTabs` 膠囊；`#noteInput` 升級為自動長高 `<textarea>`（上限 120 字）。
+  3. 升級 `.wall-legend` 筆記計數為可點擊入口（`#openNotes`），開啟年度「筆記回顧清單」彈窗（`#notesDialog`），依日期倒序列出當年度所有短筆記與強度色球，點擊即跳轉編輯。
+  4. 補齊邊界與規範細節：合併匯入（`#confirmImportMerge`）超出 3 軌時不再靜默混入第一軌（改略過並提示 + Undo）；統一海報直式／橫式月份標籤為 `01 Jan` 並於當年度顯示 `streak`；過往年份 `#streakLabel` 僅顯示最佳連續天數；`#toast` 補齊 R098 `popover="manual"` Top Layer 顯示；補齊 18 語系新鍵值並重建 `offline.html`。
+- **自動化驗收結果（v002）**：
+  - `node --test tools/verify.mjs`：19/19 通過。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs dot-year --strict`：0 error / 0 warn。
+  - `node C:\projects\webApp\webapp-kit\tools\knowledge-check.mjs dot-year`：0 error / 0 warn。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs dot-year`：5/5 gates 通過。
+
+## 驗收摘要（2026-12-25，v001 模擬／本機環境）
 - `node --test tools/verify.mjs`：19/19 通過（含 18 語系、離線單檔一致性、快取隔離、歷史封存相容性、`directory-names.json`、無孤兒控件）。
 - `node tools/stability-lint.mjs dot-year --strict`：0 error / 0 warn。
 - `node tools/knowledge-check.mjs dot-year`：0 error / 0 warn。
