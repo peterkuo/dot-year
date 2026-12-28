@@ -134,8 +134,10 @@
     return { schemaVersion: SCHEMA_VERSION, activeTrackId, tracks, entries };
   }
 
+  let baseline;
   function loadData() {
     const raw = readStorage(STORAGE_DATA);
+    baseline = raw;
     if (!raw) return defaultData();
     try {
       return sanitizeData(JSON.parse(raw)) || defaultData();
@@ -162,8 +164,78 @@
     }
   }
 
-  function saveData() {
-    writeStorage(STORAGE_DATA, JSON.stringify(data));
+  // Keep a short-lived revision marker while other tabs receive the storage
+  // event. An out-of-date tab must never overwrite a more recent revision.
+  function serialized(key, action) {
+    if (!navigator.locks?.request) return Promise.resolve().then(action);
+    const marker = key + ':saved:';
+    const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+    return navigator.locks.request(key, async () => {
+      const { held } = await navigator.locks.query();
+      const latest = Math.max(0, ...held.filter(l => l.name.startsWith(marker))
+        .map(l => Number(l.name.slice(marker.length))));
+      if (latest) {
+        for (let i = 0; i < 10; i++) {
+          let current;
+          try { current = JSON.parse(readStorage(key)); }
+          catch { return null; }
+          if (current?.revision >= latest) break;
+          if (i === 9) return null;
+          await delay(10);
+        }
+      }
+      const result = action();
+      if (result) {
+        await new Promise(resolve => {
+          navigator.locks.request(marker + result.revision, {mode:'shared'}, () => {
+            resolve();
+            return delay(1000);
+          }).catch(resolve);
+        });
+      }
+      return result;
+    });
+  }
+
+  // Compare the edited day to what the user saw before this input.
+  // Whole-log commands can only replace the exact version they started on.
+  let pending = 0;
+  let blocked = false;
+  function saveData(trackId, dateKey, previous) {
+    const draft = cloneData(data);
+    const expected = baseline;
+    pending++;
+    serialized(STORAGE_DATA, () => {
+      const raw = readStorage(STORAGE_DATA);
+      if (blocked || (!raw && expected)) return null;
+      const parsed = JSON.parse(raw);
+      let next = draft;
+      if (dateKey) {
+        next = raw ? sanitizeData(parsed) : defaultData();
+        const map = next?.entries[trackId];
+        if (!map || JSON.stringify(map[dateKey]) !== JSON.stringify(previous)) return null;
+        const entry = draft.entries[trackId][dateKey];
+        if (entry) map[dateKey] = entry;
+        else delete map[dateKey];
+        next.activeTrackId = trackId;
+      } else if (raw !== expected || raw !== baseline) {
+        return null;
+      }
+      const revision = (Number.isSafeInteger(parsed?.revision) ? parsed.revision : 0) + 1;
+      const text = JSON.stringify({ ...next, revision });
+      if (!writeStorage(STORAGE_DATA, text)) return null;
+      baseline = text;
+      return { revision, next };
+    }).catch(() => null).then(result => {
+      pending--;
+      if (!result) {
+        blocked = true;
+        showToast(tr('writeConflict'));
+      } else if (!pending && !blocked && dateKey) {
+        data = result.next;
+        renderAll();
+      }
+    });
   }
 
   function savePrefs() {
@@ -197,7 +269,7 @@
   let toastTimer = null;
 
   // Exposed for site.js update guard
-  window.dotYearHasUnsavedWork = () => noteDirty;
+  window.dotYearHasUnsavedWork = () => noteDirty || pending > 0 || blocked;
 
   function activeTrack() {
     return data.tracks.find(t => t.id === data.activeTrackId) || data.tracks[0];
@@ -215,6 +287,7 @@
 
   function setEntry(trackId, dateKey, level, note) {
     if (!data.entries[trackId]) data.entries[trackId] = {};
+    const previous = data.entries[trackId][dateKey];
     const cleanLevel = Number.isInteger(level) && level >= 1 && level <= 5 ? level : 0;
     const cleanNote = String(note || '').slice(0, MAX_NOTE_LEN);
     if (cleanLevel === 0 && !cleanNote.trim()) {
@@ -222,7 +295,7 @@
     } else {
       data.entries[trackId][dateKey] = { level: cleanLevel, note: cleanNote };
     }
-    saveData();
+    saveData(trackId, dateKey, previous);
   }
 
   // Toast with optional Undo (R098 Top Layer via popover="manual")
